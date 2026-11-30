@@ -1150,6 +1150,289 @@
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             font-size: .72rem;
         }
+
+        /* ===== AOC HIGHLIGHT MODE (KEEP ALL DATA VISIBLE) ===== */
+        .cv-entry-item.aoc-highlight-1 {
+            background: #f0fdfa;
+            border-color: var(--aoc1-border);
+            box-shadow: 0 0 0 1px var(--aoc1-border);
+        }
+
+        .cv-entry-item.aoc-highlight-2 {
+            background: #f5f3ff;
+            border-color: var(--aoc2-border);
+            box-shadow: 0 0 0 1px var(--aoc2-border);
+        }
+
+        .cv-entry-item.aoc-highlight-3 {
+            background: #fffbeb;
+            border-color: var(--aoc3-border);
+            box-shadow: 0 0 0 1px var(--aoc3-border);
+        }
+
+        .cv-entry-item.aoc-dimmed {
+            opacity: 0.56;
+        }
+
+        .cv-entry-item.aoc-dimmed:hover {
+            opacity: 0.92;
+        }
+
+        .matrix-aoc-pill {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 1px 5px;
+            border-radius: 999px;
+            font-size: .64rem;
+            font-weight: 800;
+            background: #0d9488;
+            color: #ffffff;
+            vertical-align: middle;
+        }
+
+        .stat-aoc-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: .7rem;
+            font-weight: 800;
+            background: #ccfbf1;
+            color: #0f766e;
+            border: 1px solid #5eead4;
+        }
+
+        .aoc-mode-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+        }
+
+        .aoc-mode-btn {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: .72rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all .15s;
+        }
+
+        .aoc-mode-btn.active {
+            background: var(--penn-blue);
+            color: #fff;
+        }
+
+        /* ===== SCOPE BADGES (CHOP / PENN / EXTERNAL & NATIONAL / LOCAL) ===== */
+        .scope-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: .66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+        }
+
+        .scope-chop {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+        }
+
+        .scope-penn {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .scope-external {
+            background: #f3e8ff;
+            color: #6b21a8;
+            border: 1px solid #d8b4fe;
+        }
+
+        .scope-national {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border: 1px solid #93c5fd;
+        }
+
+        .scope-local {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .scope-toggle-btn {
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            border: 1px dashed #cbd5e1;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .scope-toggle-btn:hover {
+            border-color: var(--accent-light);
+            color: var(--accent-light);
+            background: #eff6ff;
+        }
+
+        /* ===== YEAR-OVER-YEAR COMPARISON PANEL ===== */
+        .compare-panel {
+            display: none;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            border: 1px solid #93c5fd;
+            border-left: 5px solid var(--penn-blue);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .compare-panel.open {
+            display: block;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: .82rem;
+        }
+
+        .compare-table th,
+        .compare-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .compare-table th {
+            background: #f1f5f9;
+            font-weight: 800;
+            color: var(--text-secondary);
+            font-size: .74rem;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+        }
+
+        .compare-table td.num,
+        .compare-table th.num {
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .compare-table tr.sub-row td:first-child {
+            padding-left: 28px;
+            color: var(--text-secondary);
+            font-size: .78rem;
+        }
+
+        .delta-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: .74rem;
+            font-weight: 800;
+        }
+
+        .delta-pos {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .delta-neg {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .delta-zero {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        /* ===== PRINT / PDF EXPORT STYLES ===== */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #ffffff !important;
+                font-size: 11px !important;
+            }
+
+            #upload-view,
+            .header-actions,
+            .filter-bar,
+            .aoc-inline-editor,
+            .aoc-pin-btn,
+            .scope-toggle-btn,
+            .aoc-mode-toggle,
+            #diagnostics-card,
+            .no-print {
+                display: none !important;
+            }
+
+            #dashboard-view {
+                display: block !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .card,
+            .dash-header,
+            .aoc-bar-card,
+            .compare-panel {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 14px !important;
+                padding: 14px !important;
+            }
+
+            .item-list {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            .cv-entry-item {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .two-col,
+            .three-col {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+
+            .stats-row {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 10px !important;
+            }
+
+            .chart-wrap {
+                height: 240px !important;
+            }
+        }
     </style>
 </head>
 
@@ -1168,9 +1451,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
-                <h3>Upload FEDS CV (.rtf)</h3>
-                <p>Drag & drop one or more .rtf files here, or click to browse</p>
-                <input type="file" id="file-input" accept=".rtf" multiple>
+                <h3>Upload FEDS CV (.rtf) or Saved Snapshot (.json)</h3>
+                <p>Drag & drop one or more .rtf CVs or previously saved .json snapshot files here, or click to browse</p>
+                <input type="file" id="file-input" accept=".rtf,.json" multiple>
             </div>
 
             <div class="cv-selector-area" id="cv-selector-area" style="display:none">
@@ -1182,11 +1465,11 @@
             <div class="aoc-setup-box">
                 <div class="aoc-setup-header">
                     <h3>🎯 Areas of Concentration (AoC) — Up to 3</h3>
-                    <span class="v2-badge">v2.0 AoC Highlighter & Extractor</span>
+                    <span class="v2-badge">v2.1 AoC Highlighter & Extractor</span>
                 </div>
                 <p class="aoc-setup-desc">
                     Enter up to three Areas of Concentration. Include optional comma-separated keywords to automatically
-                    highlight and pull out related teaching, talks, committees, and publications across the CV.
+                    highlight and pull out related teaching, talks, organizing roles, committees, memberships, and publications across the CV.
                 </p>
                 <div class="aoc-inputs-grid">
                     <div class="aoc-input-row">
@@ -1273,21 +1556,60 @@
                 <button class="btn btn-secondary btn-sm" onclick="toggleAoCEditor()">🎯 Edit AoCs & Keywords</button>
                 <button class="btn btn-secondary btn-sm" id="btn-toggle-text-hl" onclick="toggleTextHighlight()">✨
                     Highlight AoC Terms in Text: ON</button>
+                <button class="btn btn-secondary btn-sm" onclick="saveSnapshotFile()">💾 Save Snapshot (.json)</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerLoadSnapshot()">📂 Load Snapshot</button>
+                <button class="btn btn-secondary btn-sm" onclick="toggleComparePanel()">📊 Compare Years</button>
+                <button class="btn btn-secondary btn-sm" onclick="exportCSVReport()">📥 Export CSV</button>
+                <button class="btn btn-primary btn-sm" onclick="exportPDFReport()">🖨️ Export PDF</button>
                 <button class="btn btn-secondary btn-sm" onclick="showUploadView()">⬆ Upload / Switch CV</button>
+                <input type="file" id="snapshot-file-input" accept=".json" style="display:none"
+                    onchange="handleSnapshotLoad(event)">
+                <input type="file" id="compare-file-input" accept=".json,.rtf" style="display:none"
+                    onchange="handleCompareFileLoad(event)">
             </div>
         </header>
+
+        <!-- YEAR-OVER-YEAR COMPARISON PANEL -->
+        <section class="compare-panel" id="compare-panel">
+            <div class="card-header-flex" style="margin-bottom:8px">
+                <div class="card-title">
+                    <span>📊</span> Year-over-Year Comparison (Baseline vs. Current)
+                </div>
+                <div class="filter-bar no-print">
+                    <button class="btn btn-primary btn-sm" onclick="triggerCompareFile()">📂 Load Prior Year File
+                        (.json or .rtf)</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-clear-compare" style="display:none"
+                        onclick="clearComparison()">✕ Clear Baseline</button>
+                    <button class="btn btn-secondary btn-sm" onclick="toggleComparePanel()">Close</button>
+                </div>
+            </div>
+            <div id="compare-content">
+                <p style="font-size:.84rem;color:var(--text-secondary)">
+                    Load a previously saved <b>.json snapshot</b> or an earlier <b>.rtf CV</b> to compare totals,
+                    category growth, AoC alignment progress, and newly added items side by side.
+                </p>
+            </div>
+        </section>
 
         <!-- 1. HEADER WITH COUNTS (4 Core AC Metrics) -->
         <section class="stats-row" id="stats-row"></section>
 
-        <!-- 2. VERSION 2.0: AOC HIGHLIGHTER & EVIDENCE EXTRACTOR -->
+        <!-- 2. VERSION 2.1: AOC HIGHLIGHTER & EVIDENCE EXTRACTOR -->
         <section class="aoc-bar-card" id="aoc-panel">
             <div class="aoc-bar-top">
                 <div class="aoc-bar-title">
                     <span>🎯</span> Area of Concentration (AoC) Alignment & Content Extractor
-                    <span class="v2-badge">Version 2.0</span>
+                    <span class="v2-badge">Version 2.1</span>
                 </div>
-                <div class="filter-bar" id="aoc-global-filter"></div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <div class="aoc-mode-toggle" title="Choose whether selecting an AoC highlights items in place (keeping all CV data visible) or filters out non-matching items">
+                        <button type="button" class="aoc-mode-btn active" id="btn-mode-highlight"
+                            onclick="setAoCDisplayMode('highlight')">✨ Highlight Only (Keep All)</button>
+                        <button type="button" class="aoc-mode-btn" id="btn-mode-filter"
+                            onclick="setAoCDisplayMode('filter')">🔍 Filter Only</button>
+                    </div>
+                    <div class="filter-bar" id="aoc-global-filter"></div>
+                </div>
             </div>
 
             <div class="aoc-cards-grid" id="aoc-cards-grid"></div>
@@ -1345,7 +1667,7 @@
         <!-- VISUAL CHARTS ROW -->
         <div class="two-col">
             <div class="card">
-                <div class="card-title"><span>📊</span> Teaching, Invited Talks & Committees by Year</div>
+                <div class="card-title"><span>📊</span> Teaching, Invited Talks, Organizing Roles & Committees by Year</div>
                 <div class="chart-wrap"><canvas id="acPillarsChart"></canvas></div>
             </div>
             <div class="card">
@@ -1354,8 +1676,8 @@
             </div>
         </div>
 
-        <!-- 4. CORE AC ACTIVITIES EXPLORER (Teaching, Invited Talks, Committees) -->
-        <div class="three-col">
+        <!-- 4. CORE AC ACTIVITIES EXPLORER (Teaching, Invited Talks, Organizing Roles, Committees) -->
+        <div class="two-col">
             <div class="card">
                 <div class="card-header-flex">
                     <div class="card-title"><span>🎓</span> Major Academic & Clinical Teaching <span class="fy-badge"
@@ -1371,12 +1693,23 @@
                 </div>
                 <div class="item-list" id="list-talks"></div>
             </div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <div class="card-header-flex">
+                    <div class="card-title"><span>🧭</span> Organizing Roles in Scientific Meetings <span class="fy-badge"
+                            id="badge-organizing-count">0</span></div>
+                </div>
+                <div class="item-list" id="list-organizing"></div>
+            </div>
 
             <div class="card">
                 <div class="card-header-flex">
                     <div class="card-title"><span>🏛️</span> Academic & Institutional Committees <span class="fy-badge"
                             id="badge-committees-count">0</span></div>
                 </div>
+                <div class="filter-bar" id="committee-scope-tabs" style="margin-bottom:14px"></div>
                 <div class="item-list" id="list-committees"></div>
             </div>
         </div>
@@ -1421,15 +1754,16 @@
 
             <div class="card">
                 <div class="card-header-flex">
-                    <div class="card-title"><span>🤝</span> 3. Memberships in Professional & Scientific Societies <span
+                    <div class="card-title"><span>🤝</span> 3. Memberships & Other Professional Activities <span
                             class="fy-badge" id="badge-memberships-count">0</span></div>
                 </div>
+                <div class="filter-bar" id="membership-scope-tabs" style="margin-bottom:14px"></div>
                 <div class="item-list" id="list-memberships"></div>
             </div>
         </div>
 
         <!-- 7. PARSE DIAGNOSTICS -->
-        <div class="card">
+        <div class="card" id="diagnostics-card">
             <div class="card-title"><span>🧪</span> Parse Diagnostics & Section Verification</div>
             <div id="diagnostics"></div>
             <details style="margin-top:12px">
@@ -1441,7 +1775,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2026.10.29-AC-v2.0';
+        const APP_VERSION = '2026.11.30-AC-v2.1';
         const MONTH_MAP = {
             january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
             july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
@@ -1474,7 +1808,10 @@
             ['committees', 'Academic and Institutional Committees', [/^Academic and Institutional Committees:?$/i]],
             ['teaching', 'Major Academic and Clinical Teaching Responsibilities', [/^Major Academic and Clinical Teaching/i]],
             ['invitedLectures', 'Lectures by Invitation', [/^Lectures by Invitation/i, /^Invited Lectures/i, /^Invited Presentations/i]],
-            ['organizingRoles', 'Organizing Roles in Scientific Meetings', [/^Organizing Roles in Scientific Meetings:?$/i]],
+            ['organizingRoles', 'Organizing Roles in Scientific Meetings', [
+                /^Organizing Roles in (?:Scientific )?Meetings:?$/i,
+                /^Meeting Organizing Roles:?$/i
+            ]],
             ['bibliography', 'Bibliography', [/^Bibliography:?$/i]],
             ['peerReviewed', 'Research Publications, peer reviewed', [
                 /^Research Publications,\s*peer reviewed/i,
@@ -1503,7 +1840,7 @@
 
         const EXPECTED_AC_CORE = [
             'facultyAppointments', 'hospitalAppointments', 'awards', 'memberships',
-            'committees', 'teaching', 'invitedLectures', 'peerReviewed', 'editorials', 'abstracts'
+            'committees', 'teaching', 'invitedLectures', 'organizingRoles', 'peerReviewed', 'editorials', 'abstracts'
         ];
 
         // Global Dashboard State
@@ -1511,12 +1848,18 @@
         let pillarsChartInstance = null;
         let pubsChartInstance = null;
         let currentPubTab = 'all';
+        let currentCommitteeTab = 'all'; // 'all' | 'chop' | 'penn' | 'external'
+        let currentMembershipTab = 'all'; // 'all' | 'national' | 'local'
         let currentAoCFilter = 'all'; // 'all' | 'any' | 1 | 2 | 3
+        let aocDisplayMode = 'highlight'; // 'highlight' (keep all visible) | 'filter' (hide non-matching)
         let tableYearScope = 'faculty'; // 'faculty' | 'all'
         let spanMode = 'active'; // 'active' | 'start'
         let yearMode = 'fy'; // 'fy' | 'cy'
         let textHighlightEnabled = true;
         let manualAoCPins = {}; // itemId -> Set of aoc indices (1,2,3)
+        let committeeScopeOverrides = {}; // itemId -> 'chop' | 'penn' | 'external'
+        let membershipScopeOverrides = {}; // itemId -> 'national' | 'local'
+        let BASELINE_COMPARE = null; // { label, savedAt, data, aocs }
 
         function esc(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -1685,7 +2028,7 @@
             };
 
             for (const line of rawLines) {
-                if (/^(?:National|Local|Regional|International|Institutional|Departmental|Hospital|Extramural|Intramural):?$/i.test(line)) {
+                if (/^(?:National(?:\s*\/\s*International)?|International(?:\s*\/\s*National)?|Local(?:\s*\/\s*Regional)?|Regional(?:\s*\/\s*Local)?|State|Institutional|Departmental|Hospital|Extramural|Intramural|Other Professional Activities|National Societies|International Societies|Local Societies|Regional Societies):?$/i.test(line)) {
                     flush();
                     currentScopeHeader = line.replace(/:$/, '').trim();
                     continue;
@@ -1851,6 +2194,70 @@
             });
         }
 
+        function classifyCommitteeBucket(item) {
+            if (committeeScopeOverrides[item.id]) return committeeScopeOverrides[item.id];
+            const blob = `${item.scopeHeader || ''} ${item.description || ''} ${item.raw || ''}`;
+            // 1. CHOP committees
+            if (/\bCHOP\b|Children['’]?s Hospital of Philadelphia|\bPICU\b|\bNICU\b|\bPCICU\b|CHOP\s+Enterprise/i.test(blob)) {
+                return 'chop';
+            }
+            // 2. Penn / PSOM committees
+            if (/\bPSOM\b|Perelman School of Medicine|University of Pennsylvania|\bUPenn\b|Penn Medicine|\bHUP\b|Penn Presbyterian|Pennsylvania Hospital|\bPenn\b/i.test(blob)) {
+                return 'penn';
+            }
+            // Internal hospital/division committees without explicit external markers default to CHOP
+            if (/\b(?:Hospital[- ]Wide|Intramural|Departmental|Division of Pediatric)\b/i.test(blob)) {
+                return 'chop';
+            }
+            // 3. External (National/Regional societies, consortia, NIH, etc.)
+            return 'external';
+        }
+
+        function classifyMembershipScope(item) {
+            if (membershipScopeOverrides[item.id]) return membershipScopeOverrides[item.id];
+            const hdr = String(item.scopeHeader || '').toLowerCase();
+            if (/national|international/.test(hdr)) return 'national';
+            if (/local|regional|state|institutional|hospital|intramural|departmental/.test(hdr)) return 'local';
+            // Fallback heuristic if no explicit FEDS sub-header was present
+            const blob = `${item.description || ''} ${item.raw || ''}`;
+            if (/\b(?:Local|Regional|Philadelphia|Pennsylvania|Delaware Valley|Tri-State|CHOP|Penn)\b/i.test(blob) &&
+                !/\b(?:National|International|American|World|Global|Society of Critical Care|Academy of Pediatrics)\b/i.test(blob)) {
+                return 'local';
+            }
+            if (/\b(?:National|International|American|World|Global|United States|U\.S\.|Association|Society|Academy|College|Consortium|Network|PALISI|SCCM|AAP|SIDM|ATS|AHA)\b/i.test(blob)) {
+                return 'national';
+            }
+            return 'local';
+        }
+
+        function applyScopeClassifications(data) {
+            if (!data) return;
+            (data.committees || []).forEach(c => {
+                c.committeeScope = classifyCommitteeBucket(c);
+            });
+            (data.memberships || []).forEach(m => {
+                m.membershipScope = classifyMembershipScope(m);
+            });
+        }
+
+        function cycleCommitteeScope(itemId) {
+            const item = (PARSED?.committees || []).find(c => c.id === itemId);
+            if (!item) return;
+            const order = ['chop', 'penn', 'external'];
+            const current = item.committeeScope || classifyCommitteeBucket(item);
+            const next = order[(order.indexOf(current) + 1) % order.length];
+            committeeScopeOverrides[itemId] = next;
+            renderDashboard(PARSED);
+        }
+
+        function toggleMembershipScope(itemId) {
+            const item = (PARSED?.memberships || []).find(m => m.id === itemId);
+            if (!item) return;
+            const current = item.membershipScope || classifyMembershipScope(item);
+            membershipScopeOverrides[itemId] = current === 'national' ? 'local' : 'national';
+            renderDashboard(PARSED);
+        }
+
         function parseRTF(rtfContent, facultyStartYearOverride) {
             const currentYear = new Date().getFullYear();
             const rtfCodePage = getRTFCodePage(rtfContent);
@@ -1873,6 +2280,10 @@
 
             const lectures = parseLectures(sections.invitedLectures?.text || '', currentYear);
 
+            const organizingRoles = assembleDateLed(sections.organizingRoles?.text || '', currentYear).map((r, i) => ({
+                ...r, id: `org-${i + 1}`, categoryLabel: 'Organizing Role'
+            }));
+
             const hospitalAppointments = assembleDateLed(sections.hospitalAppointments?.text || '', currentYear).map((r, i) => ({
                 ...r, id: `hosp-${i + 1}`, categoryLabel: 'Hospital / Admin Appointment'
             }));
@@ -1882,7 +2293,7 @@
             }));
 
             const memberships = assembleDateLed(sections.memberships?.text || '', currentYear).map((r, i) => ({
-                ...r, id: `memb-${i + 1}`, categoryLabel: 'Professional Society Membership'
+                ...r, id: `memb-${i + 1}`, categoryLabel: 'Professional Society / Activity'
             }));
 
             const facultyAppointments = assembleDateLed(sections.facultyAppointments?.text || '', currentYear).map((r, i) => ({
@@ -1944,6 +2355,7 @@
                 facultyAppointments,
                 teaching,
                 lectures,
+                organizingRoles,
                 committees,
                 hospitalAppointments,
                 awards,
@@ -1957,6 +2369,7 @@
                 abstracts
             };
 
+            applyScopeClassifications(data);
             buildDiagnostics(data, starts);
             return data;
         }
@@ -2022,14 +2435,15 @@
             data.aocs = aocs;
 
             const allCollections = [
-                ...data.teaching,
-                ...data.lectures,
-                ...data.committees,
-                ...data.allPublications,
-                ...data.abstracts,
-                ...data.hospitalAppointments,
-                ...data.awards,
-                ...data.memberships
+                ...(data.teaching || []),
+                ...(data.lectures || []),
+                ...(data.organizingRoles || []),
+                ...(data.committees || []),
+                ...(data.allPublications || []),
+                ...(data.abstracts || []),
+                ...(data.hospitalAppointments || []),
+                ...(data.awards || []),
+                ...(data.memberships || [])
             ];
 
             allCollections.forEach(item => {
@@ -2181,11 +2595,13 @@
             const currentBucket = toBucketYear(currentYear, currentMonth);
 
             const allItems = [
-                ...data.teaching,
-                ...data.lectures,
-                ...data.committees,
-                ...data.allPublications,
-                ...data.abstracts
+                ...(data.teaching || []),
+                ...(data.lectures || []),
+                ...(data.organizingRoles || []),
+                ...(data.committees || []),
+                ...(data.allPublications || []),
+                ...(data.abstracts || []),
+                ...(data.memberships || [])
             ];
 
             const years = new Set();
@@ -2210,19 +2626,40 @@
             return sorted;
         }
 
-        function itemPassesGlobalAoCFilter(item) {
-            if (currentAoCFilter === 'all') return true;
+        // Returns true if item matches the currently selected AoC (when an AoC selection is active)
+        function itemMatchesSelectedAoC(item) {
+            if (currentAoCFilter === 'all') return (item.aocMatches || []).length > 0;
             if (!item.aocMatches || !item.aocMatches.length) return false;
             if (currentAoCFilter === 'any') return item.aocMatches.length > 0;
             return item.aocMatches.includes(Number(currentAoCFilter));
         }
 
+        // Controls whether an item is kept in visible lists/tables/charts:
+        // In 'highlight' mode (default), ALL items remain visible and AoC-matched items are highlighted.
+        // In 'filter' mode, only AoC-matched items remain visible.
+        function itemPassesGlobalAoCFilter(item) {
+            if (aocDisplayMode === 'highlight') return true;
+            if (currentAoCFilter === 'all') return true;
+            return itemMatchesSelectedAoC(item);
+        }
+
+        function setAoCDisplayMode(mode) {
+            aocDisplayMode = mode;
+            document.getElementById('btn-mode-highlight')?.classList.toggle('active', mode === 'highlight');
+            document.getElementById('btn-mode-filter')?.classList.toggle('active', mode === 'filter');
+            if (PARSED) renderDashboard(PARSED);
+        }
+
         // ==================== RENDER DASHBOARD ====================
         function renderDashboard(data) {
             PARSED = data;
+            if (!data.organizingRoles) data.organizingRoles = [];
+            applyScopeClassifications(data);
             evaluateAoCMatches(data);
 
-            // Sync inline AoC editor fields with upload AoC inputs
+            // Sync mode buttons & inline AoC editor fields
+            document.getElementById('btn-mode-highlight')?.classList.toggle('active', aocDisplayMode === 'highlight');
+            document.getElementById('btn-mode-filter')?.classList.toggle('active', aocDisplayMode === 'filter');
             for (let i = 1; i <= 3; i++) {
                 document.getElementById(`dash-aoc-name-${i}`).value = document.getElementById(`aoc-name-${i}`).value;
                 document.getElementById(`dash-aoc-kw-${i}`).value = document.getElementById(`aoc-kw-${i}`).value;
@@ -2238,35 +2675,49 @@
             document.getElementById('parse-summary').textContent =
                 `${data.diagnostics.parserUsed} · ${data.diagnostics.sectionsDetected.length} CV sections parsed`;
 
+            const natMembCount = data.memberships.filter(m => m.membershipScope === 'national').length;
+            const locMembCount = data.memberships.filter(m => m.membershipScope === 'local').length;
+
             document.getElementById('header-meta-pills').innerHTML = [
                 `<span class="meta-pill">📅 Faculty Start: ${data.facultyStartYear} (Year ${yearsAtRank})</span>`,
+                `<span class="meta-pill">🧭 Meeting Organizing Roles: ${data.organizingRoles.length}</span>`,
                 `<span class="meta-pill">📋 Poster/Abstracts: ${data.abstracts.length}</span>`,
+                `<span class="meta-pill">🤝 Societies/Activities: ${data.memberships.length} (${natMembCount} Nat/Intl · ${locMembCount} Local)</span>`,
                 `<span class="meta-pill">🏥 Hospital/Admin Roles: ${data.hospitalAppointments.length}</span>`,
                 `<span class="meta-pill">🏅 Awards & Honors: ${data.awards.length}</span>`
             ].join('');
+
+            const chopCommCount = data.committees.filter(c => c.committeeScope === 'chop').length;
+            const pennCommCount = data.committees.filter(c => c.committeeScope === 'penn').length;
+            const extCommCount = data.committees.filter(c => c.committeeScope === 'external').length;
+            const aocSelected = currentAoCFilter !== 'all' || (data.aocs && data.aocs.length > 0);
 
             // 1. HEADER WITH 4 CORE AC COUNTS
             const stats = [
                 {
                     n: data.teaching.length,
+                    aocN: data.teaching.filter(itemMatchesSelectedAoC).length,
                     label: '1. Major Academic & Clinical Teaching Responsibilities',
                     sub: 'Courses, clerkships, preceptorships & mentoring',
                     cls: 'stat-teaching'
                 },
                 {
                     n: data.lectures.length,
+                    aocN: data.lectures.filter(itemMatchesSelectedAoC).length,
                     label: '2. Invited Talks',
-                    sub: 'Lectures by invitation (local, regional, national)',
+                    sub: `${data.lectures.length} lectures · ${data.organizingRoles.length} meeting organizing roles`,
                     cls: 'stat-talks'
                 },
                 {
                     n: data.committees.length,
+                    aocN: data.committees.filter(itemMatchesSelectedAoC).length,
                     label: '3. Academic & Institutional Committees',
-                    sub: 'Departmental, hospital, PSOM & society service',
+                    sub: `${chopCommCount} CHOP · ${pennCommCount} Penn/PSOM · ${extCommCount} External`,
                     cls: 'stat-committees'
                 },
                 {
                     n: data.allPublications.length,
+                    aocN: data.allPublications.filter(itemMatchesSelectedAoC).length,
                     label: '4. Total Publications (Incl. Chapters, Reviews, Editorials & Alt Media)',
                     sub: `${data.pubAllPeerReviewed.length} PR · ${data.pubBookChapters.length} Ch · ${data.pubReviewArticles.length} Rev · ${data.pubEditorials.length} Ed · ${data.pubAltMedia.length} Alt`,
                     cls: 'stat-pubs'
@@ -2278,10 +2729,11 @@
                     <div class="stat-number">${s.n}</div>
                     <div class="stat-label">${s.label}</div>
                     <div class="stat-sub">${esc(s.sub)}</div>
+                    ${aocSelected && s.aocN > 0 ? `<div class="stat-aoc-pill">🎯 ${s.aocN} AoC-aligned</div>` : ''}
                 </div>
             `).join('');
 
-            // 2. VERSION 2.0 AOC PANEL
+            // 2. VERSION 2.1 AOC PANEL
             renderAoCPanel(data);
 
             // 3. OVER TIME AND IN TOTAL TABLE + CHARTS
@@ -2294,16 +2746,20 @@
             // 4. LISTS & EXPLORERS
             renderEntryList('list-teaching', 'badge-teaching-count', data.teaching);
             renderEntryList('list-talks', 'badge-talks-count', data.lectures);
-            renderEntryList('list-committees', 'badge-committees-count', data.committees);
+            renderEntryList('list-organizing', 'badge-organizing-count', data.organizingRoles);
+            renderCommitteesSection(data);
             renderPublicationsSection(data);
             renderEntryList('list-abstracts', 'badge-abstracts-count', data.abstracts);
 
             // 5. THREE REQUESTED LISTS AT BOTTOM
             renderEntryList('list-hospital', 'badge-hosp-count', data.hospitalAppointments);
             renderEntryList('list-awards', 'badge-awards-count', data.awards);
-            renderEntryList('list-memberships', 'badge-memberships-count', data.memberships);
+            renderMembershipsSection(data);
 
-            // 6. DIAGNOSTICS
+            // 6. COMPARISON PANEL (if baseline loaded)
+            if (BASELINE_COMPARE) renderComparisonPanel();
+
+            // 7. DIAGNOSTICS
             renderDiagnostics(data);
 
             document.getElementById('upload-view').style.display = 'none';
@@ -2312,7 +2768,7 @@
             setTimeout(applyCustomTextHighlights, 40);
         }
 
-        // ==================== RENDER VERSION 2.0 AOC PANEL ====================
+        // ==================== RENDER VERSION 2.1 AOC PANEL ====================
         function renderAoCPanel(data) {
             const aocs = data.aocs || [];
             const filterContainer = document.getElementById('aoc-global-filter');
@@ -2332,7 +2788,7 @@
             }
 
             const filterButtons = [
-                { key: 'all', label: 'Show All CV Items' },
+                { key: 'all', label: 'All CV Items' },
                 { key: 'any', label: 'All AoC Matches' },
                 ...aocs.map(a => ({ key: String(a.index), label: `AoC #${a.index}: ${a.name}` }))
             ];
@@ -2345,11 +2801,13 @@
                 const idx = aoc.index;
                 const tCount = data.teaching.filter(x => x.aocMatches?.includes(idx)).length;
                 const lCount = data.lectures.filter(x => x.aocMatches?.includes(idx)).length;
+                const oCount = (data.organizingRoles || []).filter(x => x.aocMatches?.includes(idx)).length;
                 const cCount = data.committees.filter(x => x.aocMatches?.includes(idx)).length;
                 const pCount = data.allPublications.filter(x => x.aocMatches?.includes(idx)).length;
                 const aCount = data.abstracts.filter(x => x.aocMatches?.includes(idx)).length;
                 const hCount = data.hospitalAppointments.filter(x => x.aocMatches?.includes(idx)).length;
-                const total = tCount + lCount + cCount + pCount + aCount + hCount;
+                const mCount = data.memberships.filter(x => x.aocMatches?.includes(idx)).length;
+                const total = tCount + lCount + oCount + cCount + pCount + aCount + hCount + mCount;
                 const isSelected = String(currentAoCFilter) === String(idx);
 
                 return `
@@ -2365,10 +2823,12 @@
                         <div class="aoc-Select-Breakdown">
                             <span class="aoc-mini-stat">🎓 Teaching: ${tCount}</span>
                             <span class="aoc-mini-stat">🎤 Talks: ${lCount}</span>
+                            <span class="aoc-mini-stat">🧭 Organizing: ${oCount}</span>
                             <span class="aoc-mini-stat">🏛️ Committees: ${cCount}</span>
                             <span class="aoc-mini-stat">📄 Pubs: ${pCount}</span>
                             <span class="aoc-mini-stat">📋 Abstracts: ${aCount}</span>
                             <span class="aoc-mini-stat">🏥 Admin: ${hCount}</span>
+                            <span class="aoc-mini-stat">🤝 Societies: ${mCount}</span>
                         </div>
                     </div>
                 `;
@@ -2378,6 +2838,7 @@
             const allGroups = [
                 { label: '🎓 Major Academic & Clinical Teaching', items: data.teaching },
                 { label: '🎤 Invited Talks', items: data.lectures },
+                { label: '🧭 Organizing Roles in Scientific Meetings', items: data.organizingRoles || [] },
                 { label: '🏛️ Academic & Institutional Committees', items: data.committees },
                 { label: '🏥 Hospital & Administrative Appointments', items: data.hospitalAppointments },
                 { label: '📄 Publications (PR, Chapters, Reviews, Editorials, Alt Media)', items: data.allPublications },
@@ -2400,7 +2861,7 @@
                         <div style="font-size:.8rem;font-weight:800;color:var(--text-secondary);margin-bottom:6px;">
                             ${g.label} (${matchedItems.length})
                         </div>
-                        ${matchedItems.map(item => formatCVEntryHTML(item)).join('')}
+                        ${matchedItems.map(item => formatCVEntryHTML(item, { inPulledDrawer: true })).join('')}
                     </div>
                 `;
             }).filter(Boolean).join('');
@@ -2445,7 +2906,11 @@
         function renderOverTimeMatrix(data, buckets) {
             const fTeaching = data.teaching.filter(itemPassesGlobalAoCFilter);
             const fTalks = data.lectures.filter(itemPassesGlobalAoCFilter);
+            const fOrganizing = (data.organizingRoles || []).filter(itemPassesGlobalAoCFilter);
             const fCommittees = data.committees.filter(itemPassesGlobalAoCFilter);
+            const fCommChop = fCommittees.filter(c => c.committeeScope === 'chop');
+            const fCommPenn = fCommittees.filter(c => c.committeeScope === 'penn');
+            const fCommExt = fCommittees.filter(c => c.committeeScope === 'external');
             const fAllPubs = data.allPublications.filter(itemPassesGlobalAoCFilter);
             const fPR = data.pubAllPeerReviewed.filter(itemPassesGlobalAoCFilter);
             const fChapters = data.pubBookChapters.filter(itemPassesGlobalAoCFilter);
@@ -2453,6 +2918,9 @@
             const fEditorials = data.pubEditorials.filter(itemPassesGlobalAoCFilter);
             const fAltMedia = data.pubAltMedia.filter(itemPassesGlobalAoCFilter);
             const fAbstracts = data.abstracts.filter(itemPassesGlobalAoCFilter);
+            const fMemberships = data.memberships.filter(itemPassesGlobalAoCFilter);
+            const fMembNat = fMemberships.filter(m => m.membershipScope === 'national');
+            const fMembLoc = fMemberships.filter(m => m.membershipScope === 'local');
 
             const rowsConfig = [
                 {
@@ -2468,13 +2936,37 @@
                     hue: [8, 145, 178]
                 },
                 {
-                    label: '3. Committee Memberships',
+                    label: '3. Organizing Roles in Scientific Meetings',
+                    items: fOrganizing,
+                    cls: 'group-header-row',
+                    hue: [14, 116, 144]
+                },
+                {
+                    label: '4. Committee Memberships (Total)',
                     items: fCommittees,
                     cls: 'group-header-row',
                     hue: [124, 58, 237]
                 },
                 {
-                    label: '4. Publications (Total)',
+                    label: '↳ CHOP Committees',
+                    items: fCommChop,
+                    cls: 'sub-row',
+                    hue: [3, 105, 161]
+                },
+                {
+                    label: '↳ Penn / PSOM Committees',
+                    items: fCommPenn,
+                    cls: 'sub-row',
+                    hue: [153, 27, 27]
+                },
+                {
+                    label: '↳ External Committees',
+                    items: fCommExt,
+                    cls: 'sub-row',
+                    hue: [107, 33, 168]
+                },
+                {
+                    label: '5. Publications (Total)',
                     items: fAllPubs,
                     cls: 'group-header-row',
                     hue: [37, 99, 235]
@@ -2510,18 +3002,39 @@
                     hue: [37, 99, 235]
                 },
                 {
-                    label: '5. Poster or Abstract Presentations',
+                    label: '6. Poster or Abstract Presentations',
                     items: fAbstracts,
                     cls: 'group-header-row',
                     hue: [217, 119, 6]
+                },
+                {
+                    label: '7. Memberships & Other Professional Activities',
+                    items: fMemberships,
+                    cls: 'group-header-row',
+                    hue: [29, 78, 216]
+                },
+                {
+                    label: '↳ National / International',
+                    items: fMembNat,
+                    cls: 'sub-row',
+                    hue: [29, 78, 216]
+                },
+                {
+                    label: '↳ Local',
+                    items: fMembLoc,
+                    cls: 'sub-row',
+                    hue: [21, 128, 61]
                 }
             ];
 
+            const showAoCSub = aocDisplayMode === 'highlight' && currentAoCFilter !== 'all';
+
             const computedRows = rowsConfig.map(r => {
                 const values = buckets.map(yr => r.items.filter(it => itemMatchesYearBucket(it, yr)).length);
-                // Unique total across the CV (or filtered AoC)
+                const aocValues = buckets.map(yr => r.items.filter(it => itemMatchesYearBucket(it, yr) && itemMatchesSelectedAoC(it)).length);
                 const uniqueTotal = r.items.length;
-                return { ...r, values, uniqueTotal };
+                const aocUniqueTotal = r.items.filter(itemMatchesSelectedAoC).length;
+                return { ...r, values, aocValues, uniqueTotal, aocUniqueTotal };
             });
 
             const maxCell = Math.max(1, ...computedRows.flatMap(r => r.values));
@@ -2541,18 +3054,26 @@
 
             computedRows.forEach(r => {
                 html += `<tr class="${r.cls}"><td>${esc(r.label)}</td>`;
-                r.values.forEach(v => {
-                    html += `<td class="matrix-cell" style="${cellStyle(v, r.hue)}">${v}</td>`;
+                r.values.forEach((v, idx) => {
+                    const aocV = r.aocValues[idx];
+                    const aocBadge = (showAoCSub && aocV > 0) ? `<span class="matrix-aoc-pill" title="${aocV} AoC-aligned">${aocV}</span>` : '';
+                    html += `<td class="matrix-cell" style="${cellStyle(v, r.hue)}">${v}${aocBadge}</td>`;
                 });
-                html += `<td class="total-col">${r.uniqueTotal}</td></tr>`;
+                const totalBadge = (showAoCSub && r.aocUniqueTotal > 0)
+                    ? `<span class="matrix-aoc-pill" title="${r.aocUniqueTotal} AoC-aligned">${r.aocUniqueTotal} AoC</span>`
+                    : '';
+                html += `<td class="total-col">${r.uniqueTotal}${totalBadge}</td></tr>`;
             });
 
             html += `</tbody></table>`;
             document.getElementById('matrix-table-container').innerHTML = html;
+            const hlNote = showAoCSub
+                ? ' Teal badges indicate the subset of items matching your selected AoC while keeping all CV activity visible.'
+                : '';
             document.getElementById('matrix-footnote').textContent =
-                spanMode === 'active'
-                    ? 'Note: Multi-year Teaching Responsibilities and Committee Memberships (e.g., 2022–present) are counted in each active year column; the "Total (CV)" column reflects unique total entries.'
-                    : 'Note: Teaching Responsibilities and Committee Memberships are shown in their initial start year; click "Span Mode" above to view active continuity across years.';
+                (spanMode === 'active'
+                    ? 'Note: Multi-year Teaching Responsibilities, Committee Memberships, and Society Memberships (e.g., 2022–present) are counted in each active year column; the "Total (CV)" column reflects unique total entries.'
+                    : 'Note: Multi-year roles are shown in their initial start year; click "Span Mode" above to view active continuity across years.') + hlNote;
         }
 
         function setTableYearScope(scope) {
@@ -2571,10 +3092,14 @@
         function renderACCharts(data, buckets) {
             if (typeof Chart === 'undefined') return;
             const labels = buckets.map(yr => bucketLabel(yr, data.facultyStartBucket));
+            const showAoCTooltip = aocDisplayMode === 'highlight' && currentAoCFilter !== 'all';
 
             const fTeaching = data.teaching.filter(itemPassesGlobalAoCFilter);
             const fTalks = data.lectures.filter(itemPassesGlobalAoCFilter);
+            const fOrganizing = (data.organizingRoles || []).filter(itemPassesGlobalAoCFilter);
             const fCommittees = data.committees.filter(itemPassesGlobalAoCFilter);
+
+            const pillarsSeries = [fTeaching, fTalks, fOrganizing, fCommittees];
 
             const ctx1 = document.getElementById('acPillarsChart').getContext('2d');
             if (pillarsChartInstance) pillarsChartInstance.destroy();
@@ -2600,6 +3125,14 @@
                             borderRadius: 4
                         },
                         {
+                            label: 'Organizing Roles',
+                            data: buckets.map(yr => fOrganizing.filter(x => itemMatchesYearBucket(x, yr)).length),
+                            backgroundColor: '#0e7490cc',
+                            borderColor: '#0e7490',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
                             label: 'Committee Memberships',
                             data: buckets.map(yr => fCommittees.filter(x => itemMatchesYearBucket(x, yr)).length),
                             backgroundColor: '#7c3aedcc',
@@ -2617,7 +3150,19 @@
                         y: { beginAtZero: true, ticks: { stepSize: 1 } }
                     },
                     plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } }
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const val = ctx.parsed.y;
+                                    if (!showAoCTooltip) return `${ctx.dataset.label}: ${val}`;
+                                    const yr = buckets[ctx.dataIndex];
+                                    const arr = pillarsSeries[ctx.datasetIndex] || [];
+                                    const aocN = arr.filter(x => itemMatchesYearBucket(x, yr) && itemMatchesSelectedAoC(x)).length;
+                                    return `${ctx.dataset.label}: ${val} (${aocN} AoC-aligned)`;
+                                }
+                            }
+                        }
                     }
                 }
             });
@@ -2628,6 +3173,7 @@
             const fEditorials = data.pubEditorials.filter(itemPassesGlobalAoCFilter);
             const fAltMedia = data.pubAltMedia.filter(itemPassesGlobalAoCFilter);
             const fAbstracts = data.abstracts.filter(itemPassesGlobalAoCFilter);
+            const pubsSeries = [fPR, fChapters, fReviews, fEditorials, fAltMedia, fAbstracts];
 
             const ctx2 = document.getElementById('acPubsChart').getContext('2d');
             if (pubsChartInstance) pubsChartInstance.destroy();
@@ -2682,16 +3228,55 @@
                         y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
                     },
                     plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } }
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const val = ctx.parsed.y;
+                                    if (!showAoCTooltip) return `${ctx.dataset.label}: ${val}`;
+                                    const yr = buckets[ctx.dataIndex];
+                                    const arr = pubsSeries[ctx.datasetIndex] || [];
+                                    const aocN = arr.filter(x => itemMatchesYearBucket(x, yr) && itemMatchesSelectedAoC(x)).length;
+                                    return `${ctx.dataset.label}: ${val} (${aocN} AoC-aligned)`;
+                                }
+                            }
+                        }
                     }
                 }
             });
         }
 
         // ==================== RENDER ENTRY LISTS ====================
-        function formatCVEntryHTML(item) {
+        function formatScopeBadgeAndToggle(item) {
+            let html = '';
+            if (item.committeeScope) {
+                const labels = { chop: 'CHOP', penn: 'Penn / PSOM', external: 'External' };
+                const cls = `scope-${item.committeeScope}`;
+                html += `<span class="scope-badge ${cls}">${labels[item.committeeScope] || item.committeeScope}</span>`;
+                html += `<button type="button" class="scope-toggle-btn" onclick="cycleCommitteeScope('${esc(item.id)}')" title="Click to switch between CHOP, Penn/PSOM, and External">↻ Bucket</button>`;
+            } else if (item.membershipScope) {
+                const isNat = item.membershipScope === 'national';
+                html += `<span class="scope-badge ${isNat ? 'scope-national' : 'scope-local'}">${isNat ? 'National / Intl' : 'Local'}</span>`;
+                html += `<button type="button" class="scope-toggle-btn" onclick="toggleMembershipScope('${esc(item.id)}')" title="Click to toggle between National/International and Local">⇄ Nat/Local</button>`;
+            }
+            return html;
+        }
+
+        function formatCVEntryHTML(item, opts = {}) {
             const primaryAoc = item.aocMatches?.[0] || null;
             const aocBorderCls = primaryAoc ? `aoc-matched-${primaryAoc}` : '';
+
+            // Highlight-only mode styling when an AoC selection is active
+            let highlightCls = '';
+            if (!opts.inPulledDrawer && aocDisplayMode === 'highlight' && currentAoCFilter !== 'all') {
+                if (itemMatchesSelectedAoC(item)) {
+                    const hlIdx = (currentAoCFilter === 'any') ? (primaryAoc || 1) : Number(currentAoCFilter);
+                    highlightCls = `aoc-highlight-${hlIdx}`;
+                } else {
+                    highlightCls = 'aoc-dimmed';
+                }
+            }
+
             const titleText = item.title || item.description || item.raw || 'Untitled Entry';
             const periodText = item.period || (item.year ? String(item.year) : '');
             const subMeta = item.journal || item.venue || item.scopeHeader || '';
@@ -2701,13 +3286,16 @@
                 return `<span class="aoc-tag aoc-${idx}">🎯 AoC #${idx}${aocObj ? `: ${esc(aocObj.name.slice(0, 22))}` : ''}</span>`;
             }).join('');
 
+            const scopeHtml = formatScopeBadgeAndToggle(item);
+
             return `
-                <div class="cv-entry-item ${aocBorderCls}">
+                <div class="cv-entry-item ${aocBorderCls} ${highlightCls}">
                     <div class="entry-title">${item.number ? `${item.number}. ` : ''}${esc(titleText)}</div>
                     <div class="entry-meta">
                         ${periodText ? `<span class="entry-period">${esc(periodText)}</span>` : ''}
                         ${subMeta ? `<span style="font-weight:700;color:var(--text-secondary)">${esc(subMeta)}</span>` : ''}
                         ${item.categoryLabel ? `<span class="entry-cat-badge">${esc(item.categoryLabel)}</span>` : ''}
+                        ${scopeHtml}
                         ${aocTagsHtml}
                         <button type="button" class="aoc-pin-btn" onclick="cycleManualAoCPin('${esc(item.id)}')" title="Pin or cycle AoC assignment for this entry">
                             + AoC
@@ -2718,15 +3306,65 @@
         }
 
         function renderEntryList(containerId, badgeId, items) {
-            const filtered = items.filter(itemPassesGlobalAoCFilter);
+            const filtered = (items || []).filter(itemPassesGlobalAoCFilter);
             const sorted = [...filtered].sort((a, b) => {
                 const ya = a.endYear || a.year || a.startYear || 0;
                 const yb = b.endYear || b.year || b.startYear || 0;
                 return yb - ya;
             });
-            document.getElementById(badgeId).textContent = String(sorted.length);
+            const showAoCCount = aocDisplayMode === 'highlight' && currentAoCFilter !== 'all';
+            const aocCount = showAoCCount ? sorted.filter(itemMatchesSelectedAoC).length : 0;
+            document.getElementById(badgeId).textContent =
+                showAoCCount ? `${sorted.length} · ${aocCount} AoC` : String(sorted.length);
             document.getElementById(containerId).innerHTML =
-                sorted.map(formatCVEntryHTML).join('') || '<div class="no-results">None detected for current filter.</div>';
+                sorted.map(it => formatCVEntryHTML(it)).join('') || '<div class="no-results">None detected for current filter.</div>';
+        }
+
+        function renderCommitteesSection(data) {
+            const tabDefs = [
+                { key: 'all', label: 'All Committees', items: data.committees },
+                { key: 'chop', label: 'CHOP', items: data.committees.filter(c => c.committeeScope === 'chop') },
+                { key: 'penn', label: 'Penn / PSOM', items: data.committees.filter(c => c.committeeScope === 'penn') },
+                { key: 'external', label: 'External', items: data.committees.filter(c => c.committeeScope === 'external') }
+            ];
+
+            document.getElementById('committee-scope-tabs').innerHTML = tabDefs.map(t => {
+                const count = t.items.filter(itemPassesGlobalAoCFilter).length;
+                return `<button class="filter-btn ${currentCommitteeTab === t.key ? 'active' : ''}"
+                            onclick="selectCommitteeTab('${t.key}')">${esc(t.label)} (${count})</button>`;
+            }).join('');
+
+            const activeGroup = tabDefs.find(t => t.key === currentCommitteeTab)?.items || data.committees;
+            renderEntryList('list-committees', 'badge-committees-count', activeGroup);
+        }
+
+        function selectCommitteeTab(key) {
+            currentCommitteeTab = key;
+            renderCommitteesSection(PARSED);
+            setTimeout(applyCustomTextHighlights, 20);
+        }
+
+        function renderMembershipsSection(data) {
+            const tabDefs = [
+                { key: 'all', label: 'All', items: data.memberships },
+                { key: 'national', label: 'National / International', items: data.memberships.filter(m => m.membershipScope === 'national') },
+                { key: 'local', label: 'Local', items: data.memberships.filter(m => m.membershipScope === 'local') }
+            ];
+
+            document.getElementById('membership-scope-tabs').innerHTML = tabDefs.map(t => {
+                const count = t.items.filter(itemPassesGlobalAoCFilter).length;
+                return `<button class="filter-btn ${currentMembershipTab === t.key ? 'active' : ''}"
+                            onclick="selectMembershipTab('${t.key}')">${esc(t.label)} (${count})</button>`;
+            }).join('');
+
+            const activeGroup = tabDefs.find(t => t.key === currentMembershipTab)?.items || data.memberships;
+            renderEntryList('list-memberships', 'badge-memberships-count', activeGroup);
+        }
+
+        function selectMembershipTab(key) {
+            currentMembershipTab = key;
+            renderMembershipsSection(PARSED);
+            setTimeout(applyCustomTextHighlights, 20);
         }
 
         function renderPublicationsSection(data) {
@@ -2757,6 +3395,11 @@
 
         function renderDiagnostics(data) {
             const d = data.diagnostics;
+            const chopC = data.committees.filter(c => c.committeeScope === 'chop').length;
+            const pennC = data.committees.filter(c => c.committeeScope === 'penn').length;
+            const extC = data.committees.filter(c => c.committeeScope === 'external').length;
+            const natM = data.memberships.filter(m => m.membershipScope === 'national').length;
+            const locM = data.memberships.filter(m => m.membershipScope === 'local').length;
             const vals = [
                 ['App Version', APP_VERSION],
                 ['Parser', d.parserUsed],
@@ -2765,7 +3408,8 @@
                 ['Faculty Start Year', data.facultyStartYear],
                 ['Teaching Entries', data.teaching.length],
                 ['Invited Talks', data.lectures.length],
-                ['Committees', data.committees.length],
+                ['Organizing Roles', (data.organizingRoles || []).length],
+                ['Committees', `${data.committees.length} (${chopC} CHOP · ${pennC} Penn · ${extC} Ext)`],
                 ['Total Publications', data.allPublications.length],
                 ['↳ All Peer-Reviewed', data.pubAllPeerReviewed.length],
                 ['↳ Book Chapters', data.pubBookChapters.length],
@@ -2775,14 +3419,391 @@
                 ['Posters / Abstracts', data.abstracts.length],
                 ['Hospital / Admin Roles', data.hospitalAppointments.length],
                 ['Awards & Honors', data.awards.length],
-                ['Society Memberships', data.memberships.length]
+                ['Societies / Activities', `${data.memberships.length} (${natM} Nat/Intl · ${locM} Local)`]
             ];
             let html = '<div class="diag-grid">' + vals.map(c => `<div class="diag-pill"><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join('') + '</div>';
             if (d.warnings.length) html += `<div class="error-msg warning visible">${esc(d.warnings.join('\n'))}</div>`;
             if (d.sectionsMissing.length) html += `<p class="help-text"><b>Expected AC sections not detected:</b> ${esc(d.sectionsMissing.join(', '))}</p>`;
             html += `<p class="help-text"><b>Detected section headers:</b> ${esc(d.sectionsDetected.join(' · '))}</p>`;
             document.getElementById('diagnostics').innerHTML = html;
-            document.getElementById('raw-preview').textContent = d.rawTextPreview;
+            document.getElementById('raw-preview').textContent = d.rawTextPreview || '';
+        }
+
+        // ==================== SAVE / LOAD SNAPSHOTS, COMPARE YEARS, CSV & PDF EXPORT ====================
+        function serializeManualPins() {
+            const out = {};
+            Object.entries(manualAoCPins).forEach(([k, setVal]) => {
+                out[k] = [...setVal];
+            });
+            return out;
+        }
+
+        function buildSnapshotObject(customLabel) {
+            const today = new Date().toISOString().slice(0, 10);
+            const aocInputs = [1, 2, 3].map(i => ({
+                index: i,
+                name: (document.getElementById(`aoc-name-${i}`)?.value || '').trim(),
+                keywords: (document.getElementById(`aoc-kw-${i}`)?.value || '').trim()
+            }));
+            return {
+                schemaVersion: 'ac-cv-snapshot-v1',
+                appVersion: APP_VERSION,
+                savedAt: new Date().toISOString(),
+                snapshotLabel: customLabel || `${PARSED.name} (${today})`,
+                settings: {
+                    yearMode,
+                    spanMode,
+                    tableYearScope,
+                    aocDisplayMode,
+                    facultyStartYear: PARSED.facultyStartYear
+                },
+                aocInputs,
+                manualAoCPins: serializeManualPins(),
+                committeeScopeOverrides: { ...committeeScopeOverrides },
+                membershipScopeOverrides: { ...membershipScopeOverrides },
+                data: PARSED
+            };
+        }
+
+        function saveSnapshotFile() {
+            if (!PARSED) return;
+            const today = new Date().toISOString().slice(0, 10);
+            const defaultLabel = `FY${String(toBucketYear(new Date().getFullYear(), new Date().getMonth() + 1)).slice(-2)} Review (${today})`;
+            const label = prompt('Enter a label for this snapshot (e.g., "FY26 Annual Review"):', defaultLabel);
+            if (label === null) return;
+            const snap = buildSnapshotObject(label.trim() || defaultLabel);
+            const safeName = (PARSED.name || 'AC_CV').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+            const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${safeName}_AC_CV_Snapshot_${today}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function triggerLoadSnapshot() {
+            document.getElementById('snapshot-file-input').value = '';
+            document.getElementById('snapshot-file-input').click();
+        }
+
+        function restoreFromSnapshotObject(snap) {
+            if (!snap || !snap.data || !snap.data.name) {
+                throw new Error('Invalid AC CV snapshot JSON file.');
+            }
+            if (snap.settings) {
+                yearMode = snap.settings.yearMode || 'fy';
+                spanMode = snap.settings.spanMode || 'active';
+                tableYearScope = snap.settings.tableYearScope || 'faculty';
+                aocDisplayMode = snap.settings.aocDisplayMode || 'highlight';
+                document.getElementById('year-mode').value = yearMode;
+                document.getElementById('span-mode').value = spanMode;
+                document.getElementById('btn-range-fac').classList.toggle('active', tableYearScope === 'faculty');
+                document.getElementById('btn-range-all').classList.toggle('active', tableYearScope === 'all');
+            }
+            if (Array.isArray(snap.aocInputs)) {
+                for (let i = 1; i <= 3; i++) {
+                    const entry = snap.aocInputs.find(a => a.index === i);
+                    document.getElementById(`aoc-name-${i}`).value = entry?.name || '';
+                    document.getElementById(`aoc-kw-${i}`).value = entry?.keywords || '';
+                }
+            }
+            manualAoCPins = {};
+            if (snap.manualAoCPins && typeof snap.manualAoCPins === 'object') {
+                Object.entries(snap.manualAoCPins).forEach(([k, arr]) => {
+                    if (Array.isArray(arr) && arr.length) manualAoCPins[k] = new Set(arr.map(Number));
+                });
+            }
+            committeeScopeOverrides = { ...(snap.committeeScopeOverrides || {}) };
+            membershipScopeOverrides = { ...(snap.membershipScopeOverrides || {}) };
+            currentAoCFilter = 'all';
+            currentPubTab = 'all';
+            currentCommitteeTab = 'all';
+            currentMembershipTab = 'all';
+            const d = snap.data;
+            if (!d.organizingRoles) d.organizingRoles = [];
+            renderDashboard(d);
+        }
+
+        function handleSnapshotLoad(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const snap = JSON.parse(reader.result);
+                    restoreFromSnapshotObject(snap);
+                } catch (err) {
+                    alert('Could not load snapshot file: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function toggleComparePanel() {
+            document.getElementById('compare-panel').classList.toggle('open');
+        }
+
+        function triggerCompareFile() {
+            document.getElementById('compare-file-input').value = '';
+            document.getElementById('compare-file-input').click();
+        }
+
+        function clearComparison() {
+            BASELINE_COMPARE = null;
+            document.getElementById('btn-clear-compare').style.display = 'none';
+            document.getElementById('compare-content').innerHTML = `
+                <p style="font-size:.84rem;color:var(--text-secondary)">
+                    Load a previously saved <b>.json snapshot</b> or an earlier <b>.rtf CV</b> to compare totals,
+                    category growth, AoC alignment progress, and newly added items side by side.
+                </p>`;
+        }
+
+        function handleCompareFileLoad(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    if (file.name.toLowerCase().endsWith('.json')) {
+                        const snap = JSON.parse(reader.result);
+                        if (!snap?.data) throw new Error('Invalid snapshot JSON.');
+                        const bData = snap.data;
+                        if (!bData.organizingRoles) bData.organizingRoles = [];
+                        // Re-apply baseline overrides if present without mutating active overrides
+                        const savedCommOv = committeeScopeOverrides;
+                        const savedMembOv = membershipScopeOverrides;
+                        committeeScopeOverrides = { ...(snap.committeeScopeOverrides || {}) };
+                        membershipScopeOverrides = { ...(snap.membershipScopeOverrides || {}) };
+                        applyScopeClassifications(bData);
+                        committeeScopeOverrides = savedCommOv;
+                        membershipScopeOverrides = savedMembOv;
+                        BASELINE_COMPARE = {
+                            label: snap.snapshotLabel || file.name,
+                            savedAt: snap.savedAt || '',
+                            data: bData
+                        };
+                    } else if (file.name.toLowerCase().endsWith('.rtf')) {
+                        const savedCommOv = committeeScopeOverrides;
+                        const savedMembOv = membershipScopeOverrides;
+                        committeeScopeOverrides = {};
+                        membershipScopeOverrides = {};
+                        const bData = parseRTF(reader.result, null);
+                        committeeScopeOverrides = savedCommOv;
+                        membershipScopeOverrides = savedMembOv;
+                        BASELINE_COMPARE = {
+                            label: file.name,
+                            savedAt: '',
+                            data: bData
+                        };
+                    } else {
+                        throw new Error('Please choose a .json snapshot or .rtf CV file.');
+                    }
+                    document.getElementById('compare-panel').classList.add('open');
+                    document.getElementById('btn-clear-compare').style.display = 'inline-flex';
+                    renderComparisonPanel();
+                } catch (err) {
+                    alert('Error loading baseline file for comparison: ' + err.message);
+                }
+            };
+            reader.readAsText(file, file.name.toLowerCase().endsWith('.rtf') ? 'windows-1252' : 'utf-8');
+        }
+
+        function itemFingerprint(item) {
+            return String(item.title || item.description || item.raw || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim()
+                .slice(0, 90);
+        }
+
+        function renderComparisonPanel() {
+            if (!BASELINE_COMPARE || !PARSED) return;
+            const base = BASELINE_COMPARE.data;
+            const curr = PARSED;
+
+            const metrics = [
+                { label: 'Major Academic & Clinical Teaching', b: (base.teaching || []).length, c: curr.teaching.length },
+                { label: 'Invited Talks', b: (base.lectures || []).length, c: curr.lectures.length },
+                { label: 'Organizing Roles in Scientific Meetings', b: (base.organizingRoles || []).length, c: curr.organizingRoles.length },
+                { label: 'Committee Memberships (Total)', b: (base.committees || []).length, c: curr.committees.length },
+                { label: '↳ CHOP Committees', sub: true, b: (base.committees || []).filter(x => x.committeeScope === 'chop').length, c: curr.committees.filter(x => x.committeeScope === 'chop').length },
+                { label: '↳ Penn / PSOM Committees', sub: true, b: (base.committees || []).filter(x => x.committeeScope === 'penn').length, c: curr.committees.filter(x => x.committeeScope === 'penn').length },
+                { label: '↳ External Committees', sub: true, b: (base.committees || []).filter(x => x.committeeScope === 'external').length, c: curr.committees.filter(x => x.committeeScope === 'external').length },
+                { label: 'Publications (Total)', b: (base.allPublications || []).length, c: curr.allPublications.length },
+                { label: '↳ All Peer-Reviewed Research', sub: true, b: (base.pubAllPeerReviewed || []).length, c: curr.pubAllPeerReviewed.length },
+                { label: '↳ Book Chapters', sub: true, b: (base.pubBookChapters || []).length, c: curr.pubBookChapters.length },
+                { label: '↳ Review Articles', sub: true, b: (base.pubReviewArticles || []).length, c: curr.pubReviewArticles.length },
+                { label: '↳ Editorials', sub: true, b: (base.pubEditorials || []).length, c: curr.pubEditorials.length },
+                { label: '↳ Alternative Media', sub: true, b: (base.pubAltMedia || []).length, c: curr.pubAltMedia.length },
+                { label: 'Poster or Abstract Presentations', b: (base.abstracts || []).length, c: curr.abstracts.length },
+                { label: 'Memberships & Other Professional Activities', b: (base.memberships || []).length, c: curr.memberships.length },
+                { label: '↳ National / International', sub: true, b: (base.memberships || []).filter(x => x.membershipScope === 'national').length, c: curr.memberships.filter(x => x.membershipScope === 'national').length },
+                { label: '↳ Local', sub: true, b: (base.memberships || []).filter(x => x.membershipScope === 'local').length, c: curr.memberships.filter(x => x.membershipScope === 'local').length },
+                { label: 'Hospital & Administrative Appointments', b: (base.hospitalAppointments || []).length, c: curr.hospitalAppointments.length },
+                { label: 'Awards, Honors & Honorary Societies', b: (base.awards || []).length, c: curr.awards.length }
+            ];
+
+            const deltaHtml = d => {
+                if (d > 0) return `<span class="delta-pill delta-pos">+${d}</span>`;
+                if (d < 0) return `<span class="delta-pill delta-neg">${d}</span>`;
+                return `<span class="delta-pill delta-zero">0</span>`;
+            };
+
+            const rowsHtml = metrics.map(m => `
+                <tr class="${m.sub ? 'sub-row' : ''}">
+                    <td>${esc(m.label)}</td>
+                    <td class="num">${m.b}</td>
+                    <td class="num">${m.c}</td>
+                    <td class="num">${deltaHtml(m.c - m.b)}</td>
+                </tr>
+            `).join('');
+
+            // Identify newly added items in Current vs Baseline
+            const diffGroups = [
+                { label: '🎓 Teaching', baseItems: base.teaching || [], currItems: curr.teaching },
+                { label: '🎤 Invited Talks', baseItems: base.lectures || [], currItems: curr.lectures },
+                { label: '🧭 Organizing Roles', baseItems: base.organizingRoles || [], currItems: curr.organizingRoles },
+                { label: '🏛️ Committees', baseItems: base.committees || [], currItems: curr.committees },
+                { label: '📄 Publications', baseItems: base.allPublications || [], currItems: curr.allPublications },
+                { label: '📋 Posters / Abstracts', baseItems: base.abstracts || [], currItems: curr.abstracts },
+                { label: '🤝 Societies / Activities', baseItems: base.memberships || [], currItems: curr.memberships },
+                { label: '🏥 Hospital / Admin Roles', baseItems: base.hospitalAppointments || [], currItems: curr.hospitalAppointments },
+                { label: '🏅 Awards & Honors', baseItems: base.awards || [], currItems: curr.awards }
+            ];
+
+            let totalNew = 0;
+            const newSectionsHtml = diffGroups.map(g => {
+                const baseSet = new Set(g.baseItems.map(itemFingerprint));
+                const added = g.currItems.filter(it => !baseSet.has(itemFingerprint(it)));
+                totalNew += added.length;
+                if (!added.length) return '';
+                return `
+                    <div style="margin-bottom:10px">
+                        <div style="font-size:.78rem;font-weight:800;color:var(--text-secondary);margin-bottom:4px">
+                            ${g.label} (+${added.length} new)
+                        </div>
+                        ${added.map(it => formatCVEntryHTML(it, { inPulledDrawer: true })).join('')}
+                    </div>`;
+            }).filter(Boolean).join('');
+
+            document.getElementById('compare-content').innerHTML = `
+                <div style="font-size:.82rem;color:var(--text-secondary);margin-bottom:6px">
+                    Comparing Baseline: <b>${esc(BASELINE_COMPARE.label)}</b> → Current: <b>${esc(curr.name)}</b>
+                </div>
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>AC Portfolio Metric</th>
+                            <th class="num">Baseline</th>
+                            <th class="num">Current</th>
+                            <th class="num">Change</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <details style="margin-top:14px" ${totalNew > 0 ? 'open' : ''}>
+                    <summary style="cursor:pointer;font-size:.84rem;font-weight:800;color:#15803d">
+                        ✨ Newly Added Items Since Baseline (${totalNew} items)
+                    </summary>
+                    <div style="margin-top:10px">
+                        ${newSectionsHtml || '<div class="no-results">No new entries detected compared to the baseline file.</div>'}
+                    </div>
+                </details>
+            `;
+        }
+
+        function csvCell(val) {
+            const s = String(val ?? '').replace(/"/g, '""');
+            return /[",\n\r]/.test(s) ? `"${s}"` : s;
+        }
+
+        function exportCSVReport() {
+            if (!PARSED) return;
+            const lines = [];
+            const buckets = collectAllBuckets(PARSED);
+            const today = new Date().toISOString().slice(0, 10);
+
+            lines.push(['Academic Clinician (AC) CV Portfolio Export', PARSED.name, `Exported ${today}`].map(csvCell).join(','));
+            lines.push('');
+
+            // Section 1: Over-Time Matrix
+            const headerRow = ['AC Portfolio Metric', ...buckets.map(yr => bucketLabel(yr, PARSED.facultyStartBucket)), 'Total (CV)'];
+            lines.push(headerRow.map(csvCell).join(','));
+
+            const matrixRows = [
+                ['Major Academic & Clinical Teaching', PARSED.teaching],
+                ['Invited Talks', PARSED.lectures],
+                ['Organizing Roles in Scientific Meetings', PARSED.organizingRoles],
+                ['Committee Memberships (Total)', PARSED.committees],
+                ['  CHOP Committees', PARSED.committees.filter(c => c.committeeScope === 'chop')],
+                ['  Penn / PSOM Committees', PARSED.committees.filter(c => c.committeeScope === 'penn')],
+                ['  External Committees', PARSED.committees.filter(c => c.committeeScope === 'external')],
+                ['Publications (Total)', PARSED.allPublications],
+                ['  All Peer-Reviewed Research', PARSED.pubAllPeerReviewed],
+                ['  Book Chapters', PARSED.pubBookChapters],
+                ['  Review Articles', PARSED.pubReviewArticles],
+                ['  Editorials', PARSED.pubEditorials],
+                ['  Alternative Media', PARSED.pubAltMedia],
+                ['Poster or Abstract Presentations', PARSED.abstracts],
+                ['Memberships & Other Professional Activities', PARSED.memberships],
+                ['  National / International', PARSED.memberships.filter(m => m.membershipScope === 'national')],
+                ['  Local', PARSED.memberships.filter(m => m.membershipScope === 'local')]
+            ];
+
+            matrixRows.forEach(([label, items]) => {
+                const counts = buckets.map(yr => (items || []).filter(it => itemMatchesYearBucket(it, yr)).length);
+                lines.push([label, ...counts, (items || []).length].map(csvCell).join(','));
+            });
+
+            lines.push('');
+            lines.push(['Category', 'Subcategory / Bucket', 'Period / Year', 'Title / Description', 'AoC Alignment'].map(csvCell).join(','));
+
+            const allExportGroups = [
+                ['Teaching', PARSED.teaching],
+                ['Invited Talk', PARSED.lectures],
+                ['Organizing Role', PARSED.organizingRoles],
+                ['Committee', PARSED.committees],
+                ['Publication', PARSED.allPublications],
+                ['Poster / Abstract', PARSED.abstracts],
+                ['Hospital / Admin Appointment', PARSED.hospitalAppointments],
+                ['Award / Honor', PARSED.awards],
+                ['Membership / Activity', PARSED.memberships]
+            ];
+
+            allExportGroups.forEach(([cat, items]) => {
+                (items || []).forEach(it => {
+                    const bucket = it.committeeScope
+                        ? ({ chop: 'CHOP', penn: 'Penn / PSOM', external: 'External' }[it.committeeScope])
+                        : it.membershipScope
+                            ? (it.membershipScope === 'national' ? 'National / International' : 'Local')
+                            : (it.categoryLabel || it.scopeHeader || '');
+                    const period = it.period || (it.year ? String(it.year) : '');
+                    const title = it.title || it.description || it.raw || '';
+                    const aocNames = (it.aocMatches || []).map(idx => {
+                        const a = (PARSED.aocs || []).find(x => x.index === idx);
+                        return a ? `AoC #${idx}: ${a.name}` : `AoC #${idx}`;
+                    }).join('; ');
+                    lines.push([cat, bucket, period, title, aocNames].map(csvCell).join(','));
+                });
+            });
+
+            const safeName = (PARSED.name || 'AC_CV').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${safeName}_AC_CV_Report_${today}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportPDFReport() {
+            if (!PARSED) return;
+            // Ensure charts resize cleanly for print
+            if (pillarsChartInstance) pillarsChartInstance.resize();
+            if (pubsChartInstance) pubsChartInstance.resize();
+            window.print();
         }
 
         // ==================== REALISTIC PENN AC EXAMPLE CV ====================
@@ -2807,12 +3828,19 @@ National:\\par
 2020-present American Academy of Pediatrics (AAP), Section on Critical Care\\par
 2022-present Pediatric Acute Lung Injury and Sepsis Investigators (PALISI) Network\\par
 2023-present Society to Improve Diagnosis in Medicine (SIDM)\\par
+International:\\par
+2024-present World Federation of Pediatric Intensive and Critical Care Societies (WFPICCS) Quality & Safety Working Group\\par
+Local:\\par
+2023-present Philadelphia Pediatric Critical Care & Resuscitation Collaborative\\par
+2024-present Pennsylvania Chapter, American Academy of Pediatrics — Acute Care Advisory Panel\\par
 Academic and Institutional Committees:\\par
 2023-present Co-Chair, Hospital-Wide Clinical Deterioration & Code Blue Review Committee, CHOP\\par
 2023-present Member, PICU Quality Improvement and Patient Safety Steering Committee, CHOP\\par
 2024-present Member, Pediatric Residency Simulation & Acute Care Curriculum Committee, CHOP\\par
 2024-present Member, Enterprise Sepsis & Early Warning System Governance Council, CHOP\\par
 2025-present Faculty Advisor, PSOM Measey Medical Education Pathway, University of Pennsylvania\\par
+2024-present Member, Penn Medicine Center for Healthcare Improvement and Patient Safety (CHIPS) Steering Committee, University of Pennsylvania\\par
+2024-present Member, Pediatric Quality & Patient Safety Committee, Society of Critical Care Medicine (SCCM)\\par
 Major Academic and Clinical Teaching Responsibilities:\\par
 2023-present PICU Bedside Attending Teaching (16 weeks/year; PICU Fellows, Pediatric Residents, PSOM Medical Students)\\par
 2023-present Course Co-Director, Pediatric Critical Care Fellow Boot Camp & High-Fidelity Simulation Series, CHOP\\par
@@ -2829,6 +3857,12 @@ Jun, 2025 "Diagnostic Excellence in Acute Pediatric Deterioration", National Aca
 Regional:\\par
 Nov, 2023 "Who Ya Gonna Call? Optimizing Critical Care Outreach Teams", Beatrice Nicoletti Resuscitation Science Conference, Philadelphia, PA\\par
 Apr, 2024 "Simulation-Based Team Training for Code Blue Readiness", Mid-Atlantic Pediatric Critical Care Consortium, Baltimore, MD\\par
+Organizing Roles in Scientific Meetings:\\par
+National:\\par
+Jan, 2025 Session Co-Chair & Moderator, "Early Warning & Pediatric Rapid Response Systems", Society of Critical Care Medicine (SCCM) Critical Care Congress, Orlando, FL\\par
+May, 2025 Program Planning Committee Member, Pediatric Academic Societies (PAS) Quality Improvement & Patient Safety Track, Honolulu, HI\\par
+Regional:\\par
+Nov, 2024 Co-Director, Annual Mid-Atlantic Pediatric Simulation & Resuscitation Symposium, Philadelphia, PA\\par
 Research Publications, peer reviewed (print or other media):\\par
 1. Mehta SD, Galligan M, Nishisaki A: Proactive critical care outreach team enhances early recognition of clinical deterioration on pediatric wards. Pediatric Critical Care Medicine 25(2): 112-120, February 2024.\\par
 2. Mehta SD, Conlon TW, Glau CL: Bedside ultrasound and rapid response team escalation in pediatric sepsis. Critical Care Medicine 52(6): 801-809, June 2024.\\par
@@ -2873,8 +3907,23 @@ Abstracts:\\par
 
         function handleFiles(fileList) {
             for (const file of fileList) {
-                if (!file.name.toLowerCase().endsWith('.rtf')) {
-                    showError(`Skipped "${file.name}" — only .rtf files are supported.`);
+                const lowerName = file.name.toLowerCase();
+                if (lowerName.endsWith('.json')) {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        try {
+                            const snap = JSON.parse(reader.result);
+                            restoreFromSnapshotObject(snap);
+                            hideError();
+                        } catch (err) {
+                            showError(`Could not load snapshot "${file.name}": ${err.message}`);
+                        }
+                    };
+                    reader.readAsText(file);
+                    continue;
+                }
+                if (!lowerName.endsWith('.rtf')) {
+                    showError(`Skipped "${file.name}" — please upload .rtf CVs or .json snapshots.`);
                     continue;
                 }
                 if (uploadedCVs.some(cv => cv.name === file.name)) continue;
@@ -2928,8 +3977,12 @@ Abstracts:\\par
                 spanMode = document.getElementById('span-mode').value || 'active';
                 const facYear = parseInt(document.getElementById('faculty-year').value, 10) || null;
                 manualAoCPins = {};
+                committeeScopeOverrides = {};
+                membershipScopeOverrides = {};
                 currentAoCFilter = 'all';
                 currentPubTab = 'all';
+                currentCommitteeTab = 'all';
+                currentMembershipTab = 'all';
                 const data = parseRTF(uploadedCVs[selectedCVIndex].content, facYear);
                 if (data.diagnostics.warnings.length) showError(data.diagnostics.warnings.join('\n\n'), true);
                 else hideError();
@@ -2957,8 +4010,12 @@ Abstracts:\\par
             yearMode = document.getElementById('year-mode').value || 'fy';
             spanMode = document.getElementById('span-mode').value || 'active';
             manualAoCPins = {};
+            committeeScopeOverrides = {};
+            membershipScopeOverrides = {};
             currentAoCFilter = 'all';
             currentPubTab = 'all';
+            currentCommitteeTab = 'all';
+            currentMembershipTab = 'all';
             const data = parseRTF(getExampleRTF(), null);
             renderDashboard(data);
         }

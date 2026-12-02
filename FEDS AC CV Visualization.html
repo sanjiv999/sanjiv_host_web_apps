@@ -10,7 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="vendor/chart.umd.min.js"></script>
+    <script src="feds-parser.js"></script>
     <style>
         :root {
             --bg-page: #f4f6fb;
@@ -1540,6 +1541,9 @@
                     Dashboard</button>
                 <button class="btn btn-secondary" onclick="loadExample()">Load AC Example CV</button>
             </div>
+            <p class="help-text" style="text-align:center;margin-top:14px">
+                🔒 <b>100% browser-based:</b> Your CV is parsed locally on your device and is never uploaded to any server.
+            </p>
             <p class="error-msg" id="error-msg"></p>
         </div>
     </div>
@@ -1658,6 +1662,7 @@
                     <button class="filter-btn" id="btn-range-all" onclick="setTableYearScope('all')">All CV
                         Years</button>
                     <button class="filter-btn" id="btn-span-toggle" onclick="toggleSpanMode()"></button>
+                    <button class="filter-btn" id="btn-yearmode-toggle" onclick="toggleYearMode()"></button>
                 </div>
             </div>
             <div class="table-scroll" id="matrix-table-container"></div>
@@ -1775,99 +1780,27 @@
     </div>
 
     <script>
-        const APP_VERSION = '2026.12.01-AC-v2.2';
-        const MONTH_MAP = {
-            january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
-            july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
-            jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12
-        };
+        const APP_VERSION = '2026.12.02-AC-v2.3';
+        const FP = window.FEDSParser;
+        const {
+            MONTH_MAP,
+            SECTION_ALIASES,
+            cleanLine,
+            validateRtfInput,
+            getRTFCodePage,
+            rtfToText,
+            splitSections,
+            extractNumberedEntries,
+            detectCVDateFromText,
+            detectNameFromText,
+            detectFacultyYearFromText,
+            selectPrimaryCurrentAppointment
+        } = FP;
 
         const STOP_WORDS = new Set([
             'and', 'the', 'for', 'with', 'in', 'of', 'to', 'on', 'at', 'by', 'from', 'or', 'an', 'a', 'as',
             'area', 'concentration', 'clinical', 'academic', 'medicine', 'medical', 'care', 'health', 'healthcare', 'program', 'penn', 'chop'
         ]);
-
-        const SECTION_ALIASES = [
-            ['education', 'Education', [/^Education:?$/i]],
-            ['training', 'Postgraduate Training', [/^Postgraduate Training/i]],
-            ['militaryService', 'Military Service', [/^Military Service:?$/i]],
-            ['facultyAppointments', 'Faculty Appointments', [
-                /^Faculty Appointments\b/i,
-                /^Penn Med Faculty Appointments\b/i,
-                /^Academic Appointments\b/i
-            ]],
-            ['hospitalAppointments', 'Hospital and/or Administrative Appointments', [
-                /^Hospital and\/or Administrative Appointments\b/i,
-                /^Hospital and Administrative Appointments\b/i,
-                /^Hospital Appointments\b/i,
-                /^Administrative Appointments\b/i,
-                /^Penn Other Appointments and Professional Positions\b/i
-            ]],
-            ['otherAppointments', 'Other Appointments', [/^Other Appointments:?$/i]],
-            ['certifications', 'Specialty Certification', [/^Specialty Certification/i, /^Board Certification/i]],
-            ['licensure', 'Licensure', [/^Licensure:?$/i]],
-            ['awards', 'Awards, Honors and Membership in Honorary Societies', [
-                /^Awards,\s*Honors/i,
-                /^Awards and Honors/i,
-                /^Honors and Awards/i
-            ]],
-            ['memberships', 'Memberships in Professional and Scientific Societies and Other Professional Activities', [
-                /^Memberships in Professional and Scientific Societies/i,
-                /^Memberships in Professional Societies/i,
-                /^Professional and Scientific Societies/i
-            ]],
-            ['editorialPositions', 'Editorial Positions', [/^Editorial Positions\b/i]],
-            ['committees', 'Academic and Institutional Committees', [
-                /^Academic and Institutional Committees\b/i,
-                /^Institutional Committees\b/i,
-                /^Major Committee Assignments\b/i
-            ]],
-            ['teaching', 'Major Academic and Clinical Teaching Responsibilities', [
-                /^Major Academic and Clinical Teaching/i,
-                /^Major Teaching and Clinical/i,
-                /^Teaching Responsibilities\b/i
-            ]],
-            ['invitedLectures', 'Lectures by Invitation', [
-                /^Lectures by Invitation/i,
-                /^Invited Lectures/i,
-                /^Invited Presentations/i
-            ]],
-            ['organizingRoles', 'Organizing Roles in Scientific Meetings', [
-                /^Organizing Roles in (?:Scientific )?Meetings\b/i,
-                /^Meeting Organizing Roles\b/i
-            ]],
-            ['grants', 'Grants', [
-                /^(?:(?:Current|Past|Pending|Active|Completed|External|Internal)\s+)?Grants(?:\s+and\s+Contracts)?\b/i,
-                /^Research Support\b/i,
-                /^Grant Support\b/i,
-                /^Funded Research\b/i
-            ]],
-            ['bibliography', 'Bibliography', [/^Bibliography:?$/i]],
-            // NOTE: peerReviewedReviews MUST come before peerReviewed so "peer-reviewed reviews" matches specifically
-            ['peerReviewedReviews', 'Research Publications, peer-reviewed reviews', [
-                /^Research Publications,\s*peer[- ]reviewed\s+reviews/i,
-                /^Peer[- ]Reviewed\s+Reviews/i
-            ]],
-            ['peerReviewed', 'Research Publications, peer reviewed', [
-                /^Research Publications,\s*peer[- ]reviewed/i,
-                /^Peer[- ]Reviewed\s+(?:Research\s+)?Publications/i,
-                /^Peer[- ]Reviewed\s+Original\s+Research/i
-            ]],
-            ['contributionsCited', 'Contributions to peer-reviewed research publications', [
-                /^Contributions to peer[- ]reviewed research publications/i
-            ]],
-            ['nonPeerReviewed', 'Research Publications, non-peer reviewed', [
-                /^Research Publications,\s*non[- ]peer[- ]reviewed/i
-            ]],
-            ['abstracts', 'Abstracts', [/^Abstracts\b/i, /^Conference Abstracts\b/i, /^Scientific Abstracts\b/i]],
-            ['editorials', 'Editorials, Reviews, Chapters', [
-                /^Editorials,\s*Reviews,\s*Chapters/i,
-                /^Reports,\s*Editorials,\s*Chapters/i
-            ]],
-            ['books', 'Books', [/^Books(?:\s+and\s+Monographs)?(?:\s*\([^)]*\))?:?$/i]],
-            ['altMedia', 'Alternative Media', [/^Alternative Media\b/i]],
-            ['patents', 'Patents', [/^Patents(?:\s+and\s+Inventions)?(?:\s*\([^)]*\))?:?$/i]]
-        ].map(x => ({ key: x[0], label: x[1], patterns: x[2] }));
 
         const EXPECTED_AC_CORE = [
             'facultyAppointments', 'hospitalAppointments', 'awards', 'memberships',
@@ -1898,675 +1831,12 @@
             }[c]));
         }
 
-        function cleanLine(line) {
-            return String(line || '')
-                .replace(/\b(?:ltrrow|rtlrow|trowd)\b/g, ' ')
-                .replace(/[\u200E\u200F\uFEFF]/g, '')
-                .replace(/[ \t]+/g, ' ')
-                .trim();
-        }
-
-        function getRTFCodePage(rtf) {
-            const m = String(rtf || '').match(/\\ansicpg(\d+)/i);
-            return m ? parseInt(m[1], 10) : null;
-        }
-
-        const CP1252_MAP = {
-            0x80: '€', 0x82: '‚', 0x83: 'ƒ', 0x84: '„', 0x85: '…', 0x86: '†', 0x87: '‡',
-            0x88: 'ˆ', 0x89: '‰', 0x8A: 'Š', 0x8B: '‹', 0x8C: 'Œ', 0x8E: 'Ž',
-            0x91: '‘', 0x92: '’', 0x93: '“', 0x94: '”', 0x95: '•', 0x96: '–', 0x97: '—',
-            0x98: '˜', 0x99: '™', 0x9A: 'š', 0x9B: '›', 0x9C: 'œ', 0x9E: 'ž', 0x9F: 'Ÿ',
-            0xA0: ' '
-        };
-
-        const RTF_SKIP_DESTS = new Set([
-            '*', 'fonttbl', 'colortbl', 'stylesheet', 'info', 'header', 'headerl', 'headerr', 'headerf',
-            'footer', 'footerl', 'footerr', 'footerf', 'pict', 'shppict', 'object', 'objdata', 'fldinst',
-            'listtable', 'listoverridetable', 'revtbl', 'rsidtbl', 'mmathPr', 'generator', 'xmlnstbl',
-            'latentstyles', 'datastore', 'themedata', 'colorschememapping', 'pgdsctbl', 'aftncn',
-            'aftnsep', 'aftnsepc', 'annotation', 'atnauthor', 'atndate', 'atnicn', 'atnid', 'atnparent',
-            'atnref', 'atntime', 'author', 'background', 'bkmkend', 'bkmkstart', 'buptim', 'category',
-            'company', 'creatim', 'datafield', 'doccomm', 'docvar', 'filetbl', 'fname', 'fontemb',
-            'fontfile', 'ftncn', 'ftnsep', 'ftnsepc', 'htmltag', 'hlinkbase', 'keycode', 'keywords',
-            'levelnumbers', 'leveltext', 'listlevel', 'listname', 'listoverride', 'manager', 'mhtmltag',
-            'nesttableprops', 'objalias', 'objclass', 'objname', 'objsect', 'objtime', 'oleclsid',
-            'operator', 'panose', 'password', 'passwordhash', 'pgptbl', 'picprop', 'pn', 'pnseclvl',
-            'pntxta', 'pntxtb', 'printim', 'private', 'propname', 'revtim', 'rxe', 'shpinst', 'subject',
-            'tc', 'template', 'title', 'txe', 'userprops', 'xe'
-        ]);
-
-        // Brace-balanced stripper for non-body RTF destinations (fonttbl, colortbl, info, header/footer, \* groups)
-        function stripRtfDestinations(s) {
-            let out = '';
-            let i = 0;
-            const n = s.length;
-            while (i < n) {
-                if (s[i] === '{') {
-                    let j = i + 1;
-                    while (j < n && (s[j] === ' ' || s[j] === '\r' || s[j] === '\n')) j++;
-                    if (s[j] === '\\') {
-                        let dest = '';
-                        if (s[j + 1] === '*') {
-                            dest = '*';
-                        } else {
-                            let k = j + 1;
-                            while (k < n && /[a-zA-Z]/.test(s[k])) k++;
-                            dest = s.slice(j + 1, k).toLowerCase();
-                        }
-                        if (RTF_SKIP_DESTS.has(dest)) {
-                            let depth = 1;
-                            i++;
-                            while (i < n && depth > 0) {
-                                if (s[i] === '\\' && i + 1 < n) { i += 2; continue; }
-                                if (s[i] === '{') depth++;
-                                else if (s[i] === '}') depth--;
-                                i++;
-                            }
-                            continue;
-                        }
-                    }
-                }
-                out += s[i++];
-            }
-            return out;
-        }
-
-        // Decode consecutive \'xx hex bytes: handles UTF-8 multi-byte sequences (e.g. \'E2\'80\'8E) with Windows-1252 fallback
-        function decodeRtfHexBytes(bytes) {
-            let out = '';
-            let i = 0;
-            while (i < bytes.length) {
-                const b = bytes[i];
-                if (b < 0x80) {
-                    out += String.fromCharCode(b);
-                    i++;
-                } else if ((b & 0xE0) === 0xC0 && i + 1 < bytes.length && (bytes[i + 1] & 0xC0) === 0x80) {
-                    const cp = ((b & 0x1F) << 6) | (bytes[i + 1] & 0x3F);
-                    if (cp >= 0x80) { out += String.fromCodePoint(cp); i += 2; continue; }
-                    out += CP1252_MAP[b] ?? String.fromCharCode(b);
-                    i++;
-                } else if ((b & 0xF0) === 0xE0 && i + 2 < bytes.length && (bytes[i + 1] & 0xC0) === 0x80 && (bytes[i + 2] & 0xC0) === 0x80) {
-                    const cp = ((b & 0x0F) << 12) | ((bytes[i + 1] & 0x3F) << 6) | (bytes[i + 2] & 0x3F);
-                    if (cp >= 0x800) { out += String.fromCodePoint(cp); i += 3; continue; }
-                    out += CP1252_MAP[b] ?? String.fromCharCode(b);
-                    i++;
-                } else if ((b & 0xF8) === 0xF0 && i + 3 < bytes.length && (bytes[i + 1] & 0xC0) === 0x80 && (bytes[i + 2] & 0xC0) === 0x80 && (bytes[i + 3] & 0xC0) === 0x80) {
-                    const cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3F) << 12) | ((bytes[i + 2] & 0x3F) << 6) | (bytes[i + 3] & 0x3F);
-                    if (cp >= 0x10000 && cp <= 0x10FFFF) { out += String.fromCodePoint(cp); i += 4; continue; }
-                    out += CP1252_MAP[b] ?? String.fromCharCode(b);
-                    i++;
-                } else {
-                    out += CP1252_MAP[b] ?? String.fromCharCode(b);
-                    i++;
-                }
-            }
-            return out;
-        }
-
-        function rtfToText(rtf) {
-            let t = String(rtf || '');
-            // 1. Strip non-body RTF destinations (font table, color table, info, running headers/footers, \* ignorable groups)
-            t = stripRtfDestinations(t);
-
-            // 2. Preserve escaped literal braces/backslashes & RTF special non-alpha symbols
-            t = t.replace(/\\\\/g, '\uE001')
-                .replace(/\\\{/g, '\uE002')
-                .replace(/\\\}/g, '\uE003')
-                .replace(/\\~/g, ' ')
-                .replace(/\\_/g, '-')
-                .replace(/\\-/g, '');
-
-            // 3. Track \ucN Unicode fallback byte count
-            let unicodeFallbackChars = 1;
-            t = t.replace(/\\uc(\d+)[ ]?/gi, (_, n) => {
-                unicodeFallbackChars = Math.max(0, parseInt(n, 10) || 0);
-                return '';
-            });
-
-            // 4. Convert structural breaks (\cell, \row, \par, \line — NOT \pard) and named RTF punctuation
-            t = t.replace(/\\(?:cell|row|par|line)(?![a-zA-Z0-9])[ ]?/gi, '\n')
-                .replace(/\\tab(?![a-zA-Z0-9])[ ]?/gi, '\t')
-                .replace(/\\emdash(?![a-zA-Z0-9])[ ]?/gi, '—')
-                .replace(/\\endash(?![a-zA-Z0-9])[ ]?/gi, '–')
-                .replace(/\\lquote(?![a-zA-Z0-9])[ ]?/gi, '‘')
-                .replace(/\\rquote(?![a-zA-Z0-9])[ ]?/gi, '’')
-                .replace(/\\ldblquote(?![a-zA-Z0-9])[ ]?/gi, '“')
-                .replace(/\\rdblquote(?![a-zA-Z0-9])[ ]?/gi, '”')
-                .replace(/\\bullet(?![a-zA-Z0-9])[ ]?/gi, '•');
-
-            // 5. Decode \uN Unicode escapes and skip their fallback representation
-            t = t.replace(/\\u(-?\d+)[ ]?/g, (_, code) => {
-                let n = parseInt(code, 10);
-                if (n < 0) n += 65536;
-                return String.fromCharCode(n) + '\u0000'.repeat(unicodeFallbackChars);
-            });
-            if (unicodeFallbackChars) {
-                let skip = 0, rebuilt = '';
-                for (let i = 0; i < t.length; i++) {
-                    if (t[i] === '\u0000') { skip = unicodeFallbackChars; continue; }
-                    if (skip > 0) {
-                        if (t[i] === '\\' && t[i + 1] === "'" && /^[0-9a-fA-F]{2}$/.test(t.slice(i + 2, i + 4))) i += 3;
-                        skip--;
-                        continue;
-                    }
-                    rebuilt += t[i];
-                }
-                t = rebuilt;
-            }
-
-            // 6. Decode consecutive \'xx hex sequences (UTF-8 aware + full Windows-1252 fallback)
-            t = t.replace(/(?:\\'[0-9a-fA-F]{2})+/g, seq => {
-                const bytes = [];
-                for (let i = 0; i < seq.length; i += 4) bytes.push(parseInt(seq.slice(i + 2, i + 4), 16));
-                return decodeRtfHexBytes(bytes);
-            });
-
-            // 7. Strip remaining RTF control words (with optional single delimiter space) and group braces WITHOUT injecting spaces
-            t = t.replace(/\\[a-zA-Z]+(?:-?\d+)?[ ]?/g, '').replace(/[{}]/g, '');
-
-            // 8. Restore escaped literals & strip invisible directional/BOM characters
-            t = t.replace(/\uE001/g, '\\').replace(/\uE002/g, '{').replace(/\uE003/g, '}');
-            t = t.replace(/[\u200E\u200F\uFEFF]/g, '');
-
-            // 9. Normalize line endings & Unicode line/paragraph separators
-            t = t.replace(/\r\n?|\u2028|\u2029|[\u0007\u000b\ufff9\ufffa\ufffb]/g, '\n');
-            const residue = /^(?:e?ftab\d+|(?:part)?tightenfactor\d+|pardeftab\d+)$/i;
-            return t.split(/\n+/).map(cleanLine).filter(x => x && !residue.test(x)).join('\n');
-        }
-
-        function matchSectionLine(line) {
-            const trimmed = line.trim();
-            for (const s of SECTION_ALIASES) {
-                if (s.patterns.some(re => re.test(trimmed))) return s;
-            }
-            return null;
-        }
-
-        function splitSections(text) {
-            const lines = text.split('\n');
-            const starts = [];
-            lines.forEach((line, i) => {
-                const s = matchSectionLine(line);
-                if (s) starts.push({ key: s.key, label: s.label, title: line, line: i });
-            });
-            const sections = {};
-            starts.forEach((st, i) => {
-                const end = i + 1 < starts.length ? starts[i + 1].line : lines.length;
-                const chunk = lines.slice(st.line + 1, end).join('\n').trim();
-                if (sections[st.key]) {
-                    sections[st.key].text = (sections[st.key].text + '\n' + chunk).trim();
-                } else {
-                    sections[st.key] = { ...st, text: chunk };
-                }
-            });
-            return { sections, starts };
-        }
-
         function toBucketYear(year, month) {
-            if (!year) return null;
-            if (yearMode === 'cy') return year;
-            return month >= 7 ? year + 1 : year;
+            return FP.toBucketYear(year, month, yearMode);
         }
 
         function bucketLabel(yr, startBucket) {
-            if (yearMode === 'cy') {
-                const rel = yr - startBucket + 1;
-                return rel >= 1 ? `${yr} (Yr ${rel})` : `${yr}`;
-            }
-            const rel = yr - startBucket + 1;
-            return rel >= 1 ? `FY${String(yr).slice(-2)} (Yr ${rel})` : `FY${String(yr).slice(-2)}`;
-        }
-
-        function lookupMonth(str) {
-            const k = String(str || '').toLowerCase().replace(/\.$/, '');
-            return MONTH_MAP[k] || MONTH_MAP[k.slice(0, 4)] || MONTH_MAP[k.slice(0, 3)] || 1;
-        }
-
-        function makeBucketRange(startB, endB) {
-            if (!startB && !endB) return [];
-            const lo = Math.min(startB || endB, endB || startB);
-            const hi = Math.max(startB || endB, endB || startB);
-            const out = [];
-            for (let y = lo; y <= hi; y++) out.push(y);
-            return out;
-        }
-
-        // Parse FEDS date & date-range strings accurately in both FY and CY modes:
-        // Supports: "2021-present", "2019-2022", "2024", "Jul, 2021", "Jul 2022 - Jun 2024",
-        //           "Jul 2022 - present", "07/2021-06/2023", "07/2021-present", "Jan 15, 2024", "09/15/2024"
-        function parsePeriodSpan(periodStr, currentYear, presentBucket) {
-            const s = String(periodStr || '').trim();
-            if (!s) return { startYear: null, endYear: null, month: 1, startBucket: null, endBucket: null, activeBuckets: [] };
-
-            const now = new Date();
-            const curYr = currentYear || now.getFullYear();
-            const curBucket = presentBucket || toBucketYear(curYr, now.getMonth() + 1);
-            const isPresent = /\b(?:present|current|ongoing)\b|[-–—]\s*$/i.test(s);
-            const MO_RE = '(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)';
-
-            // 1. Month-Year RANGE: "Jul 2022 - Jun 2024", "Jul, 2022 - present"
-            const mMonthRange = s.match(new RegExp(
-                `^(${MO_RE})\\.?\\s*(?:\\d{1,2}(?:\\s*[-–—]\\s*\\d{1,2})?)?,?\\s*(\\d{4})\\s*[-–—]\\s*(?:(${MO_RE})\\.?\\s*(?:\\d{1,2})?,?\\s*(\\d{4})|(present|current|ongoing))$`,
-                'i'
-            ));
-            if (mMonthRange) {
-                const startMo = lookupMonth(mMonthRange[1]);
-                const startY = +mMonthRange[2];
-                const startB = toBucketYear(startY, startMo);
-                if (mMonthRange[5]) {
-                    const endY = Math.max(startY, curYr);
-                    const endB = Math.max(startB, curBucket);
-                    return { startYear: startY, endYear: endY, month: startMo, startBucket: startB, endBucket: endB, activeBuckets: makeBucketRange(startB, endB) };
-                }
-                const endMo = lookupMonth(mMonthRange[3]);
-                const endY = +mMonthRange[4];
-                const endB = toBucketYear(endY, endMo);
-                return { startYear: startY, endYear: endY, month: startMo, startBucket: startB, endBucket: endB, activeBuckets: makeBucketRange(startB, endB) };
-            }
-
-            // 2. Single Month + Year (with optional day or day range): "Jul, 2021", "January 15, 2024", "May 12-14, 2025"
-            const mMonthYr = s.match(new RegExp(
-                `^(${MO_RE})\\.?(?:\\s+\\d{1,2}(?:\\s*[-–—]\\s*\\d{1,2})?)?,?\\s+(\\d{4})$`,
-                'i'
-            ));
-            if (mMonthYr) {
-                const mo = lookupMonth(mMonthYr[1]);
-                const yr = +mMonthYr[2];
-                const bYr = toBucketYear(yr, mo);
-                return { startYear: yr, endYear: yr, month: mo, startBucket: bYr, endBucket: bYr, activeBuckets: [bYr] };
-            }
-
-            // 3. Numeric MM/DD/YYYY (single date)
-            const mMDY = s.match(/^(\d{1,2})\/\d{1,2}\/((?:19|20)\d{2})$/);
-            if (mMDY) {
-                const mo = Math.min(12, Math.max(1, +mMDY[1]));
-                const yr = +mMDY[2];
-                const bYr = toBucketYear(yr, mo);
-                return { startYear: yr, endYear: yr, month: mo, startBucket: bYr, endBucket: bYr, activeBuckets: [bYr] };
-            }
-
-            // 4. Numeric MM/YYYY range or single: "07/2021 - 06/2023", "07/2021 - present", "07/2021"
-            const mNumRange = s.match(/^(\d{1,2})\/((?:19|20)\d{2})(?:\s*[-–—]\s*(?:(\d{1,2})\/((?:19|20)\d{2})|((?:19|20)\d{2})|(present|current|ongoing)))?$/i);
-            if (mNumRange) {
-                const startMo = Math.min(12, Math.max(1, +mNumRange[1]));
-                const startY = +mNumRange[2];
-                const startB = toBucketYear(startY, startMo);
-                if (mNumRange[6]) {
-                    const endY = Math.max(startY, curYr);
-                    const endB = Math.max(startB, curBucket);
-                    return { startYear: startY, endYear: endY, month: startMo, startBucket: startB, endBucket: endB, activeBuckets: makeBucketRange(startB, endB) };
-                }
-                if (mNumRange[4]) {
-                    const endMo = Math.min(12, Math.max(1, +mNumRange[3]));
-                    const endY = +mNumRange[4];
-                    const endB = toBucketYear(endY, endMo);
-                    return { startYear: startY, endYear: endY, month: startMo, startBucket: startB, endBucket: endB, activeBuckets: makeBucketRange(startB, endB) };
-                }
-                if (mNumRange[5]) {
-                    const endY = +mNumRange[5];
-                    const endB = toBucketYear(endY, 6);
-                    return { startYear: startY, endYear: endY, month: startMo, startBucket: startB, endBucket: endB, activeBuckets: makeBucketRange(startB, endB) };
-                }
-                return { startYear: startY, endYear: startY, month: startMo, startBucket: startB, endBucket: startB, activeBuckets: [startB] };
-            }
-
-            // 5. Bare Year or Year Range: "2024", "2020-2026", "2020-present", "2023-Present"
-            const years = [...s.matchAll(/\b(19\d{2}|20\d{2})\b/g)].map(m => +m[1]);
-            if (years.length >= 1) {
-                const startY = years[0];
-                if (isPresent) {
-                    const endY = Math.max(startY, curYr);
-                    const startB = toBucketYear(startY, 7); // Academic year start default (Jul of startY -> FY startY+1)
-                    const endB = Math.max(startB, curBucket);
-                    return { startYear: startY, endYear: endY, month: 7, startBucket: startB, endBucket: endB, activeBuckets: makeBucketRange(startB, endB) };
-                }
-                if (years.length === 1 || years[1] === startY) {
-                    // Single year (e.g. "2024" or "2024-2024"): maps to ONE bucket, never double-counted
-                    const bYr = toBucketYear(startY, 1);
-                    return { startYear: startY, endYear: startY, month: 1, startBucket: bYr, endBucket: bYr, activeBuckets: [bYr] };
-                }
-                const endY = Math.max(startY, years[1]);
-                const startB = toBucketYear(startY, 7);
-                const endB = toBucketYear(endY, 6);
-                return { startYear: startY, endYear: endY, month: 7, startBucket: Math.min(startB, endB), endBucket: Math.max(startB, endB), activeBuckets: makeBucketRange(startB, endB) };
-            }
-
-            return { startYear: null, endYear: null, month: 1, startBucket: null, endBucket: null, activeBuckets: [] };
-        }
-
-        function dateLead(line) {
-            const s = String(line || '').trim();
-            const MO = '(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)';
-            const SINGLE_MO_YR = `${MO}\\.?(?:\\s+\\d{1,2}(?:\\s*[-–—]\\s*\\d{1,2})?)?,?\\s+(?:19|20)\\d{2}`;
-            const MO_RANGE = `${SINGLE_MO_YR}(?:\\s*[-–—]\\s*(?:${SINGLE_MO_YR}|present|current|ongoing))?`;
-            const NUM_DATE = `(?:\\d{1,2}\\/)?(?:\\d{1,2}\\/)?(?:19|20)\\d{2}(?:\\s*[-–—]\\s*(?:(?:\\d{1,2}\\/)?(?:19|20)\\d{2}|present|current|ongoing))?`;
-            const m = s.match(new RegExp(`^(${MO_RANGE}|${NUM_DATE})(?:\\s+(.+))?$`, 'i'));
-            if (!m) return null;
-            return {
-                period: m[1].replace(/\s*[–—]\s*/g, '-').trim(),
-                rest: cleanLine(m[2] || '')
-            };
-        }
-
-        function assembleDateLed(txt, currentYear, presentBucket) {
-            const rawLines = (txt || '').split('\n').map(cleanLine).filter(x => x && !/^\[?none\]?$/i.test(x));
-            const out = [];
-            let current = null;
-            let currentScopeHeader = '';
-
-            const flush = () => {
-                if (current) {
-                    current.description = cleanLine(current.parts.join(' '));
-                    current.raw = cleanLine([current.period, current.description].filter(Boolean).join(' '));
-                    if (current.description || current.period) {
-                        const span = parsePeriodSpan(current.period || current.description, currentYear, presentBucket);
-                        out.push({
-                            ...current,
-                            scopeHeader: current.scopeHeader || '',
-                            ...span
-                        });
-                    }
-                    current = null;
-                }
-            };
-
-            for (const line of rawLines) {
-                if (/^(?:National(?:\s*\/\s*International)?|International(?:\s*\/\s*National)?|Local(?:\s*\/\s*Regional)?|Regional(?:\s*\/\s*Local)?|State|Institutional|Departmental|Hospital|Extramural|Intramural|Other Professional Activities|National Societies|International Societies|Local Societies|Regional Societies):?$/i.test(line)) {
-                    flush();
-                    currentScopeHeader = line.replace(/:$/, '').trim();
-                    continue;
-                }
-                const d = dateLead(line);
-                if (d) {
-                    flush();
-                    current = { period: d.period, parts: d.rest ? [d.rest] : [], scopeHeader: currentScopeHeader };
-                } else if (current) {
-                    // Check if a single period header in FEDS has multiple distinct bulleted roles beneath it
-                    if (/^[•\-]\s+/.test(line)) {
-                        const prevPeriod = current.period;
-                        flush();
-                        current = { period: prevPeriod, parts: [line.replace(/^[•\-]\s+/, '')], scopeHeader: currentScopeHeader };
-                    } else {
-                        current.parts.push(line);
-                    }
-                } else {
-                    const fallbackYears = [...line.matchAll(/\b(19\d{2}|20\d{2})\b/g)].map(m => +m[1]);
-                    const fy = fallbackYears.length ? fallbackYears[fallbackYears.length - 1] : null;
-                    const span = fy ? parsePeriodSpan(String(fy), currentYear, presentBucket) : { startYear: null, endYear: null, startBucket: null, endBucket: null, activeBuckets: [] };
-                    out.push({ period: fy ? String(fy) : '', description: line, raw: line, scopeHeader: currentScopeHeader, ...span });
-                }
-            }
-            flush();
-            return out;
-        }
-
-        function extractNumberedEntries(txt) {
-            txt = (txt || '').trim();
-            if (!txt || /^\[?none\]?$/i.test(txt)) return [];
-            const re = /(^|\n)\s*(\d+)\.\s+/g;
-            const ms = [...txt.matchAll(re)];
-            if (!ms.length) {
-                // Fallback if entries aren't numbered
-                return txt.split('\n').map(cleanLine).filter(x => x && !/^\[?none\]?$/i.test(x)).map((line, idx) => ({ number: idx + 1, text: line }));
-            }
-            return ms.map((m, i) => {
-                const start = m.index + m[0].length;
-                const end = i + 1 < ms.length ? ms[i + 1].index : txt.length;
-                return { number: +m[2], text: cleanLine(txt.slice(start, end).replace(/\n+/g, ' ')) };
-            }).filter(x => x.text && !/^\[?none\]?$/i.test(x.text));
-        }
-
-        function extractYearMonth(text) {
-            // Prefer the last Month+Year outside Notes/Epub/PMID (FEDS puts publication Month Year near the end)
-            const mainText = String(text).replace(/\bNotes:\s*.*$/i, '');
-            const moMatches = [...mainText.matchAll(/\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?,?\s+(\d{4})\b/gi)];
-            if (moMatches.length) {
-                const m = moMatches[moMatches.length - 1];
-                return { month: lookupMonth(m[1]), year: +m[2] };
-            }
-            const ys = [...mainText.matchAll(/\b(19\d{2}|20\d{2})\b/g)].map(x => +x[1]);
-            if (ys.length) return { month: 1, year: ys[ys.length - 1] };
-            const fallbackYs = [...String(text).matchAll(/\b(19\d{2}|20\d{2})\b/g)].map(x => +x[1]);
-            return { month: 1, year: fallbackYs.length ? fallbackYs[fallbackYs.length - 1] : null };
-        }
-
-        function cleanJournalName(rawJournal) {
-            let j = String(rawJournal || '').trim();
-            const MO = '(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)';
-            j = j.replace(/\s+Notes:\s*.+$/i, '')
-                .replace(/\s+\d+\s*\(.+$/, '')
-                .replace(/\s+\d+[:(].+$/, '')
-                .replace(/,\s*\d+\s*\(.+$/, '')
-                .replace(new RegExp(`(?:,\\s*|\\s+)${MO}[a-z]*\\.?\\s+\\d{4}.*$`, 'i'), '')
-                .replace(/\s+(?:Accepted|Submitted)\s+manuscript(?:\s+\d{4})?\.?$/i, '')
-                .replace(/\s+In\s+press(?:\s+\d{4})?\.?$/i, '')
-                .replace(/,?\s*Page:\s*[\d\s\-–]+.*$/i, '')
-                .replace(/\s+(?:19|20)\d{2}\.?$/, '')
-                .replace(/[,;:\s.]+$/, '')
-                .trim();
-            return j;
-        }
-
-        function splitTitleJournal(rest) {
-            rest = cleanLine(rest);
-            // 1. Quoted title followed by meeting / journal venue (common in FEDS Abstracts & Presentations)
-            const qm = rest.match(/^["“]([^"”]+)["”]\s*[,.;:-]?\s*(.*)$/);
-            if (qm) {
-                return {
-                    title: qm[1].replace(/[,;]\s*$/, '').trim(),
-                    journal: cleanJournalName(qm[2])
-                };
-            }
-            // 2. Standard sentence-ending punctuation (. ? !) separating title from journal/venue
-            const m = rest.match(/^(.+?[.?!])\s+(.+)$/);
-            if (m) {
-                const title = m[1].replace(/\.\s*$/, '').trim();
-                const after = m[2].trim();
-                const ur = after.match(/^Under\s+review\s*\(([^)]+)\)/i);
-                if (ur) {
-                    return { title, journal: `${ur[1].trim()} (Under review)` };
-                }
-                const j = cleanJournalName(after);
-                return { title, journal: j };
-            }
-            // 3. No period before inline status phrase (e.g. "Title Under review (Neurology) Submitted manuscript 2026.")
-            const inlineStatus = rest.match(/^(.+?)\s+(Under\s+review(?:\s*\([^)]+\))|Under\s+review\b|Submitted\s+manuscript\b|Accepted\s+manuscript\b|In\s+press\b)(.*)$/i);
-            if (inlineStatus) {
-                const statusMatch = inlineStatus[2].match(/Under\s+review\s*\(([^)]+)\)/i);
-                return {
-                    title: inlineStatus[1].replace(/[,;.\s]+$/, '').trim(),
-                    journal: statusMatch ? `${statusMatch[1].trim()} (Under review)` : inlineStatus[2].trim()
-                };
-            }
-            return { title: rest.slice(0, 220), journal: '' };
-        }
-
-        // Classify items inside "Editorials, Reviews, Chapters" or "Books" into:
-        // 'bookChapters' | 'reviewArticles' | 'editorials'
-        function classifyEditorialReviewChapter(rawText, sourceKey) {
-            if (sourceKey === 'books') return 'bookChapters';
-            if (sourceKey === 'peerReviewedReviews') return 'peerReviewed'; // Note: also tracked in reviewArticles option
-            const s = String(rawText || '');
-
-            // Book chapter patterns in FEDS: "In: ...", "(Eds.)", "Ed.", "Chapter", known medical publishers, "pp. 12-34"
-            if (/\bIn:\s+[A-Z]|\b(?:Eds?|Editors?)\b\.?|\bChapter\b|\bEdition\b|\bpp\.?\s*\d+|\b(?:Springer|Elsevier|Wolters Kluwer|Lippincott|LWW|Saunders|McGraw-Hill|Oxford University Press|Cambridge University Press|Academic Press|Wiley)\b/i.test(s)) {
-                return 'bookChapters';
-            }
-
-            // Review article patterns inside Editorials, Reviews, Chapters
-            if (/\b(?:Systematic Review|Literature Review|Narrative Review|Scoping Review|State[- ]of[- ]the[- ]Art|Review of|Current Opinion|Clinics of North America|UpToDate|StatPearls|Pediatrics in Review|Comprehensive Review)\b/i.test(s)) {
-                return 'reviewArticles';
-            }
-
-            // Default in Editorials, Reviews, Chapters to Editorial / Commentary / Report
-            return 'editorials';
-        }
-
-        function findAuthorTitleSplitIndex(raw) {
-            // FEDS formats citations as "<Authors>: <Title>. <Journal>..."
-            // Handle edge case where a full PubMed citation (with PMID:/doi: and colons) was pasted into the FEDS Authors field,
-            // producing "...PMID: 12345.: <Clean Title>." or "...Title.: <Clean Title>."
-            const dotColonIdx = raw.indexOf('.: ');
-            if (dotColonIdx > 10 && dotColonIdx < raw.length - 15) {
-                const before = raw.slice(0, dotColonIdx);
-                const firstColon = raw.indexOf(':');
-                if (firstColon === -1 || firstColon < dotColonIdx) {
-                    if (/\b(?:PMID|doi|Epub)\b/i.test(before) || before.length > 180) {
-                        return dotColonIdx + 1; // point to the ':' in '.: '
-                    }
-                }
-            }
-            // Standard FEDS author delimiter: first ': ' (or ', : ') that isn't Notes:/doi:/PMID:/Page:/ISBN:
-            const re = /:\s+/g;
-            let m;
-            while ((m = re.exec(raw)) !== null) {
-                if (m.index > 700) break;
-                const prefix = raw.slice(Math.max(0, m.index - 12), m.index).toLowerCase();
-                if (/\b(?:notes|doi|pmid|page|isbn(?:-13|-10)?|http|https)$/.test(prefix.trim())) continue;
-                return m.index;
-            }
-            return -1;
-        }
-
-        function parseCitation(item, sectionKey) {
-            const raw = cleanLine(item.text);
-            const d = extractYearMonth(raw);
-            let authors = '', rest = raw;
-            const c = findAuthorTitleSplitIndex(raw);
-            if (c > 0) {
-                authors = raw.slice(0, c).replace(/[,\s]+$/, '').trim();
-                rest = raw.slice(c + 1).trim();
-            }
-            const tj = splitTitleJournal(rest);
-            const bucketYr = d.year ? toBucketYear(d.year, d.month) : null;
-
-            let acPubSubcat = sectionKey;
-            if (sectionKey === 'editorials' || sectionKey === 'books') {
-                acPubSubcat = classifyEditorialReviewChapter(raw, sectionKey);
-            }
-
-            return {
-                id: `${sectionKey}-${item.number}-${Math.random().toString(36).slice(2, 6)}`,
-                number: item.number,
-                raw,
-                authors,
-                title: tj.title || raw.slice(0, 180),
-                journal: tj.journal,
-                year: d.year,
-                month: d.month,
-                bucketYear: bucketYr,
-                activeBuckets: bucketYr ? [bucketYr] : [],
-                sectionKey,
-                acPubSubcat
-            };
-        }
-
-        function detectCVDateFromText(text) {
-            const lines = text.split('\n').slice(0, 25);
-            for (const l of lines) {
-                const mNum = l.match(/^\s*Date:\s*(\d{1,2})\/(\d{1,2})\/((?:19|20)\d{2})/i);
-                if (mNum) {
-                    return { month: +mNum[1], day: +mNum[2], year: +mNum[3], raw: `${mNum[1]}/${mNum[2]}/${mNum[3]}` };
-                }
-                const mWord = l.match(/^\s*Date:\s*([A-Za-z]+)\.?\s+(\d{1,2}),?\s+((?:19|20)\d{2})/i);
-                if (mWord) {
-                    return { month: lookupMonth(mWord[1]), day: +mWord[2], year: +mWord[3], raw: l.replace(/^\s*Date:\s*/i, '').trim() };
-                }
-            }
-            return null;
-        }
-
-        function detectNameFromText(text) {
-            const lines = text.split('\n').filter(Boolean);
-            const isNonName = l => /^(?:Date:|Address:|Phone:|Email:|Fax:|UNIVERSITY OF PENNSYLVANIA|PERELMAN SCHOOL OF MEDICINE|CURRICULUM VITAE|If you are not|Page\b)/i.test(l);
-            const isNameLike = l => /\b(MD|DO|PhD|MBE|MSCE|MPH|MHS|MBA|RN|MSEd|MS|MBBS|FACC|FAAP|FCCM)\b/i.test(l) || /^[A-Z][A-Za-z'\-]+(?:\s+[A-Z]\.?)?\s+[A-Z][A-Za-z'\-]+/.test(l);
-
-            const idx = lines.findIndex(l => /Curriculum Vitae/i.test(l));
-            if (idx >= 0) {
-                for (let i = idx + 1; i < Math.min(idx + 12, lines.length); i++) {
-                    const l = lines[i];
-                    if (isNonName(l)) continue;
-                    if (isNameLike(l)) return l.replace(/\\+\s*$/, '').trim();
-                }
-            }
-            for (let i = 0; i < Math.min(12, lines.length); i++) {
-                const l = lines[i];
-                if (isNonName(l) || matchSectionLine(l)) continue;
-                if (/\b(MD|DO|PhD|MBE|MSCE|MPH|MHS|MBA|RN|MSEd|MS)\b/.test(l)) {
-                    return l.replace(/\\+\s*$/, '').trim();
-                }
-            }
-            return 'Unknown Faculty';
-        }
-
-        function detectFacultyYearFromText(sections) {
-            const txt = sections.facultyAppointments?.text || '';
-            const rangeYs = [...txt.matchAll(/\b(19\d{2}|20\d{2})\s*[-–—]\s*(?:present|current|ongoing|\d{4}|\s*$)/gim)].map(x => +x[1]);
-            if (rangeYs.length) return Math.min(...rangeYs);
-            const anyYs = [...txt.matchAll(/\b(19\d{2}|20\d{2})\b/g)].map(x => +x[1]);
-            return anyYs.length ? Math.min(...anyYs) : null;
-        }
-
-        function selectPrimaryCurrentAppointment(facultyAppointments, fallbackStartYear) {
-            if (!facultyAppointments || !facultyAppointments.length) {
-                return `Faculty Appointment (${fallbackStartYear}–present)`;
-            }
-            const scored = facultyAppointments.map((app, idx) => {
-                const isPresent = /\b(?:present|current|ongoing)\b/i.test(app.period || '');
-                const isSecondary = /\(\s*secondary\s*\)|\bsecondary\s+appointment\b/i.test(app.description || app.raw || '');
-                const endY = app.endYear || app.startYear || 0;
-                const startY = app.startYear || 0;
-                return { app, idx, isPresent, isSecondary, endY, startY };
-            });
-            scored.sort((a, b) =>
-                (Number(b.isPresent) - Number(a.isPresent)) ||
-                (b.endY - a.endY) ||
-                (Number(a.isSecondary) - Number(b.isSecondary)) ||
-                (b.startY - a.startY) ||
-                (b.idx - a.idx)
-            );
-            return scored[0].app.raw;
-        }
-
-        function parseLectures(txt, currentYear, presentBucket) {
-            const rows = assembleDateLed(txt, currentYear, presentBucket);
-            return rows.map((r, idx) => {
-                const desc = r.description || r.raw || '';
-                const tm = desc.match(/^["“]([^"”]+)["”]/);
-                let title = '';
-                let venue = '';
-                if (tm) {
-                    title = tm[1].replace(/[,;]\s*$/, '').trim();
-                    venue = desc.slice(tm[0].length)
-                        .replace(/^[\s,;:\-–—]+/, '')
-                        .replace(/^["“”]\s*/, '')
-                        .replace(/(^|[^"])"(?=,|\s|$)/g, '$1')
-                        .trim();
-                } else {
-                    const commaIdx = desc.indexOf(',');
-                    if (commaIdx > 0) {
-                        title = desc.slice(0, commaIdx).replace(/^["“]|["”]$/g, '').trim();
-                        venue = desc.slice(commaIdx + 1).trim();
-                    } else {
-                        title = desc.replace(/^["“]|["”]$/g, '').trim();
-                        venue = '';
-                    }
-                }
-                return {
-                    id: `talk-${idx + 1}`,
-                    period: r.period || (r.startYear ? String(r.startYear) : ''),
-                    title: title || desc,
-                    venue: venue || '',
-                    description: desc,
-                    raw: r.raw,
-                    scopeHeader: r.scopeHeader || '',
-                    startYear: r.startYear,
-                    endYear: r.endYear,
-                    bucketYear: r.startBucket,
-                    activeBuckets: r.activeBuckets?.length ? r.activeBuckets : (r.startBucket ? [r.startBucket] : []),
-                    categoryLabel: 'Invited Talk'
-                };
-            });
+            return FP.bucketLabel(yr, startBucket, yearMode);
         }
 
         function classifyCommitteeBucket(item) {
@@ -2633,55 +1903,61 @@
             renderDashboard(PARSED);
         }
 
-        function parseRTF(rtfContent, facultyStartYearOverride) {
+        function parseRTF(rtfContent, facultyStartYearOverride, fileName) {
+            const check = validateRtfInput(rtfContent, fileName);
+            if (!check.ok) {
+                throw new Error(check.error);
+            }
             const now = new Date();
             const rtfCodePage = getRTFCodePage(rtfContent);
             const hadUnicodeSeparators = /\\u(?:8232|8233)\??/i.test(rtfContent) || /[\u2028\u2029]/.test(rtfContent);
-            const text = rtfToText(rtfContent);
+            const text = rtfToText(rtfContent, { preserveTabs: true });
+            const previewText = rtfToText(rtfContent, { preserveTabs: false });
             const cvDate = detectCVDateFromText(text);
             const currentYear = Math.max(now.getFullYear(), cvDate?.year || 0);
             const nowBucket = toBucketYear(now.getFullYear(), now.getMonth() + 1);
             const cvBucket = cvDate ? toBucketYear(cvDate.year, cvDate.month) : 0;
             const presentBucket = Math.max(nowBucket, cvBucket);
+            const spanOpts = { yearMode, currentYear, presentBucket };
 
             const { sections, starts } = splitSections(text);
-            const name = detectNameFromText(text);
+            const name = detectNameFromText(text, 'Unknown Faculty');
             const facYear = facultyStartYearOverride || detectFacultyYearFromText(sections) || 2020;
             const facBucket = toBucketYear(facYear, 7);
 
-            const bib = k => extractNumberedEntries(sections[k]?.text || '').map(it => parseCitation(it, k));
+            const bib = k => extractNumberedEntries(sections[k]?.text || '').map(it => FP.parseCitation(it, k, { yearMode }));
 
-            const teaching = assembleDateLed(sections.teaching?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const teaching = FP.assembleDateLed(sections.teaching?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `teach-${i + 1}`, categoryLabel: 'Teaching Responsibility'
             }));
 
-            const committees = assembleDateLed(sections.committees?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const committees = FP.assembleDateLed(sections.committees?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `comm-${i + 1}`, categoryLabel: 'Committee Membership'
             }));
 
-            const lectures = parseLectures(sections.invitedLectures?.text || '', currentYear, presentBucket);
+            const lectures = FP.parseLectures(sections.invitedLectures?.text || '', spanOpts);
 
-            const organizingRoles = assembleDateLed(sections.organizingRoles?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const organizingRoles = FP.assembleDateLed(sections.organizingRoles?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `org-${i + 1}`, categoryLabel: 'Organizing Role'
             }));
 
-            const hospitalAppointments = assembleDateLed(sections.hospitalAppointments?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const hospitalAppointments = FP.assembleDateLed(sections.hospitalAppointments?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `hosp-${i + 1}`, categoryLabel: 'Hospital / Admin Appointment'
             }));
 
-            const otherAppointments = assembleDateLed(sections.otherAppointments?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const otherAppointments = FP.assembleDateLed(sections.otherAppointments?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `other-appt-${i + 1}`, categoryLabel: 'Other Appointment'
             }));
 
-            const awards = assembleDateLed(sections.awards?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const awards = FP.assembleDateLed(sections.awards?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `award-${i + 1}`, categoryLabel: 'Award / Honor'
             }));
 
-            const memberships = assembleDateLed(sections.memberships?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const memberships = FP.assembleDateLed(sections.memberships?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `memb-${i + 1}`, categoryLabel: 'Professional Society / Activity'
             }));
 
-            const facultyAppointments = assembleDateLed(sections.facultyAppointments?.text || '', currentYear, presentBucket).map((r, i) => ({
+            const facultyAppointments = FP.assembleDateLed(sections.facultyAppointments?.text || '', spanOpts).map((r, i) => ({
                 ...r, id: `fac-${i + 1}`, categoryLabel: 'Faculty Appointment'
             }));
 
@@ -2736,7 +2012,7 @@
                 presentBucket,
                 facultyStartYear: facYear,
                 facultyStartBucket: facBucket,
-                normalizedText: text,
+                normalizedText: previewText,
                 rtfCodePage,
                 hadUnicodeSeparators,
                 facultyAppointments,
@@ -2758,13 +2034,13 @@
             };
 
             applyScopeClassifications(data);
-            buildDiagnostics(data, starts);
+            buildDiagnostics(data, starts, check.warning ? [check.warning] : []);
             return data;
         }
 
-        function buildDiagnostics(data, starts) {
+        function buildDiagnostics(data, starts, extraWarnings = []) {
             const found = starts.map(s => s.key);
-            const warnings = [];
+            const warnings = [...extraWarnings];
             if (data.name === 'Unknown Faculty') warnings.push('Faculty name was not automatically detected.');
             if (data.teaching.length === 0 && found.includes('teaching')) {
                 warnings.push('Major Academic & Clinical Teaching section was detected, but no rows were extracted.');
@@ -2780,7 +2056,7 @@
             if (data.allPublications.length > 0 || data.abstracts.length > 0) score += 15;
 
             data.diagnostics = {
-                parserUsed: 'FEDS AC Track Portfolio Parser',
+                parserUsed: `FEDS Shared Parser (${FP.PARSER_VERSION})`,
                 score: Math.min(100, score),
                 sectionsDetected: starts.map(s => s.title),
                 sectionsMissing: EXPECTED_AC_CORE.filter(k => !found.includes(k)),
@@ -3139,6 +2415,8 @@
             const buckets = collectAllBuckets(data);
             document.getElementById('btn-span-toggle').textContent =
                 spanMode === 'active' ? 'Span Mode: Active Each Year' : 'Span Mode: Start Year Only';
+            const ymBtn = document.getElementById('btn-yearmode-toggle');
+            if (ymBtn) ymBtn.textContent = yearMode === 'fy' ? 'Timeline: Fiscal Year (FY)' : 'Timeline: Calendar Year (CY)';
             renderOverTimeMatrix(data, buckets);
             renderACCharts(data, buckets);
 
@@ -3485,6 +2763,16 @@
         function toggleSpanMode() {
             spanMode = spanMode === 'active' ? 'start' : 'active';
             renderDashboard(PARSED);
+        }
+
+        function toggleYearMode() {
+            yearMode = yearMode === 'fy' ? 'cy' : 'fy';
+            const sel = document.getElementById('year-mode');
+            if (sel) sel.value = yearMode;
+            if (PARSED) {
+                FP.recomputeBuckets(PARSED, yearMode);
+                renderDashboard(PARSED);
+            }
         }
 
         // ==================== RENDER CHARTS ====================
@@ -3988,7 +3276,7 @@
                         const savedMembOv = membershipScopeOverrides;
                         committeeScopeOverrides = {};
                         membershipScopeOverrides = {};
-                        const bData = parseRTF(reader.result, null);
+                        const bData = parseRTF(reader.result, null, file.name);
                         committeeScopeOverrides = savedCommOv;
                         membershipScopeOverrides = savedMembOv;
                         BASELINE_COMPARE = {
@@ -4329,6 +3617,11 @@ Abstracts:\\par
                 }
                 const reader = new FileReader();
                 reader.onload = () => {
+                    const check = validateRtfInput(reader.result, file.name);
+                    if (!check.ok) {
+                        showError(check.error);
+                        return;
+                    }
                     const existingIdx = uploadedCVs.findIndex(cv => cv.name === file.name);
                     if (existingIdx >= 0) {
                         uploadedCVs[existingIdx] = { name: file.name, content: reader.result };
@@ -4339,7 +3632,8 @@ Abstracts:\\par
                     }
                     renderCVSelector();
                     document.getElementById('btn-generate').disabled = false;
-                    hideError();
+                    if (check.warning) showError(check.warning, true);
+                    else hideError();
                 };
                 reader.readAsText(file, 'windows-1252');
             }
@@ -4389,7 +3683,8 @@ Abstracts:\\par
                 currentPubTab = 'all';
                 currentCommitteeTab = 'all';
                 currentMembershipTab = 'all';
-                const data = parseRTF(uploadedCVs[selectedCVIndex].content, facYear);
+                const selected = uploadedCVs[selectedCVIndex];
+                const data = parseRTF(selected.content, facYear, selected.name);
                 if (data.diagnostics.warnings.length) showError(data.diagnostics.warnings.join('\n\n'), true);
                 else hideError();
                 renderDashboard(data);

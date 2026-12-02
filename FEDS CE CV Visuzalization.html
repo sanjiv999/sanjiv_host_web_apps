@@ -10,7 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="vendor/chart.umd.min.js"></script>
+    <script src="feds-parser.js"></script>
     <style>
         :root {
             --bg-page: #f4f6fb;
@@ -780,6 +781,7 @@
             <div class="upload-actions"><button class="btn btn-primary" id="btn-generate" disabled
                     onclick="generateDashboard()">Generate Dashboard</button><button class="btn btn-secondary"
                     onclick="loadExample()">Load Example</button></div>
+            <p class="help-text" style="text-align:center;margin-top:14px">🔒 <b>100% browser-based:</b> Your CV is parsed locally on your device and is never uploaded to any server.</p>
             <p class="error-msg" id="error-msg"></p>
         </div>
     </div>
@@ -852,121 +854,112 @@
         </div>
     </div>
     <script>
-        const APP_VERSION = '2026.07.22-r2';
+        const APP_VERSION = '2026.12.02-CE-v2.3';
+        const FP = window.FEDSParser;
+        const {
+            MONTH_MAP,
+            SECTION_ALIASES,
+            cleanLine,
+            validateRtfInput,
+            getRTFCodePage,
+            rtfToText,
+            splitSections,
+            extractNumberedEntries,
+            detectCVDateFromText,
+            detectNameFromText,
+            detectLastName,
+            detectFacultyYearFromText,
+            parseEducation
+        } = FP;
         const OUTPUT_LABELS = { peerReviewed: 'PR Research', peerReviewedReviews: 'PR Reviews', contributionsCited: 'Collaborative PR (Non-Author)', nonPeerReviewed: 'Non-PR Research', editorials: 'Editorials/Reviews/Chapters', abstracts: 'Abstracts', altMedia: 'Alternative Media', lectures: 'Invited Lectures' };
-        const MONTH_MAP = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12, jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
-        const SECTION_ALIASES = [['education', 'Education', [/^Education:?$/i]], ['training', 'Postgraduate Training', [/^Postgraduate Training/i]], ['militaryService', 'Military Service', [/^Military Service:?$/i]], ['facultyAppointments', 'Faculty Appointments', [/^Faculty Appointments:?$/i]], ['hospitalAppointments', 'Hospital/Admin Appointments', [/^Hospital and\/or Administrative Appointments:?$/i]], ['otherAppointments', 'Other Appointments', [/^Other Appointments:?$/i]], ['certifications', 'Specialty Certification', [/^Specialty Certification:?$/i]], ['licensure', 'Licensure', [/^Licensure:?$/i]], ['awards', 'Awards/Honors', [/^Awards, Honors/i]], ['memberships', 'Memberships', [/^Memberships in Professional and Scientific Societies/i]], ['editorialPositions', 'Editorial Positions', [/^Editorial Positions:?$/i]], ['committees', 'Committees', [/^Academic and Institutional Committees:?$/i]], ['teaching', 'Teaching', [/^Major Academic and Clinical Teaching/i]], ['invitedLectures', 'Invited Lectures', [/^Lectures by Invitation/i, /^Invited Lectures/i, /^Invited Presentations/i]], ['organizingRoles', 'Organizing Roles', [/^Organizing Roles in Scientific Meetings:?$/i]], ['bibliography', 'Bibliography', [/^Bibliography:?$/i]], ['peerReviewed', 'Peer-reviewed Research', [/^Research Publications,\s*peer reviewed/i, /^Peer Reviewed Publications/i, /^Peer-Reviewed Original Research/i]], ['peerReviewedReviews', 'Peer-reviewed Reviews', [/^Research Publications,\s*peer-reviewed reviews/i, /^Peer-Reviewed Reviews/i]], ['contributionsCited', 'Contributions Cited', [/^Contributions to peer-reviewed research publications/i]], ['nonPeerReviewed', 'Non-peer Reviewed', [/^Research Publications,\s*non-peer reviewed/i]], ['abstracts', 'Abstracts', [/^Abstracts/i, /^Conference Abstracts/i, /^Scientific Abstracts/i]], ['editorials', 'Editorials/Reviews/Chapters', [/^Editorials, Reviews, Chapters/i, /^Reports, Editorials, Chapters and other scholarly output/i]], ['books', 'Books', [/^Books:?$/i]], ['altMedia', 'Alternative Media', [/^Alternative Media:?$/i]], ['patents', 'Patents', [/^Patents:?$/i]]].map(x => ({ key: x[0], label: x[1], patterns: x[2] }));
         const EXPECTED_CORE = ['education', 'training', 'facultyAppointments', 'awards', 'committees', 'teaching', 'invitedLectures', 'peerReviewed', 'peerReviewedReviews', 'abstracts', 'editorials', 'altMedia'];
         let PARSED = null, barChartInstance = null, lineChartInstance = null, barFilterState = 'all';
         function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-        function cleanLine(line) { return String(line || '').replace(/\bx\d+\b/g, ' ').replace(/\b(?:ltrrow|rtlrow|trowd|cell|row)\b/g, ' ').replace(/[ \t]+/g, ' ').trim(); }
-        function getRTFCodePage(rtf) {
-            const m = String(rtf || '').match(/\\ansicpg(\d+)/i);
-            return m ? parseInt(m[1], 10) : null;
+        function toFiscalYear(year, month) { return FP.toBucketYear(year, month, 'fy'); }
+        function fyLabel(fy, start) { return FP.bucketLabel(fy, start, 'fy'); }
+        function parseRows(txt, spanOpts) { return FP.assembleDateLed(txt, spanOpts).map(r => ({ period: r.period || '', description: r.description || '', raw: r.raw || cleanLine([r.period, r.description].join(' ')) })); }
+        function parseTraining(txt, spanOpts) { return parseRows(txt, spanOpts).map(r => ({ period: r.period, role: r.description, raw: r.raw })).filter(r => r.role); }
+        function parseAwards(txt, spanOpts) { return parseRows(txt, spanOpts).map(r => { const y = parseInt(r.period, 10) || null; return { year: y, title: r.description || r.raw, fiscalYear: y ? toFiscalYear(y, 1) : null, raw: r.raw }; }).filter(r => r.title).sort((a, b) => (b.year || 0) - (a.year || 0)); }
+        function parseRTF(rtfContent, facultyStartYear, lastNameOverride, fileName) {
+            const check = validateRtfInput(rtfContent, fileName);
+            if (!check.ok) throw new Error(check.error);
+            const now = new Date();
+            const rtfCodePage = getRTFCodePage(rtfContent);
+            const hadUnicodeSeparators = /\\u(?:8232|8233)\??/i.test(rtfContent) || /[\u2028\u2029]/.test(rtfContent);
+            const text = rtfToText(rtfContent, { preserveTabs: true });
+            const previewText = rtfToText(rtfContent, { preserveTabs: false });
+            const cvDate = detectCVDateFromText(text);
+            const currentYear = Math.max(now.getFullYear(), cvDate?.year || 0);
+            const presentBucket = Math.max(toFiscalYear(now.getFullYear(), now.getMonth() + 1), cvDate ? toFiscalYear(cvDate.year, cvDate.month) : 0);
+            const spanOpts = { yearMode: 'fy', currentYear, presentBucket };
+            const { sections, starts } = splitSections(text);
+            const name = detectNameFromText(text, 'Unknown');
+            const lastName = lastNameOverride || detectLastName(name);
+            const fac = facultyStartYear || detectFacultyYearFromText(sections) || 2023;
+            function bib(k) { return extractNumberedEntries(sections[k]?.text || '').map(it => FP.parseCitation(it, k, { yearMode: 'fy', lastName })); }
+            const data = {
+                name, lastName, cvDate, presentBucket, facultyStartYear: fac, facultyStartFY: toFiscalYear(fac, 7),
+                normalizedText: previewText, rtfCodePage, hadUnicodeSeparators,
+                education: parseEducation(sections.education?.text || ''),
+                training: parseTraining(sections.training?.text || '', spanOpts),
+                facultyAppointments: parseRows(sections.facultyAppointments?.text || '', spanOpts),
+                hospitalAppointments: parseRows(sections.hospitalAppointments?.text || '', spanOpts),
+                otherAppointments: parseRows(sections.otherAppointments?.text || '', spanOpts),
+                certifications: parseRows(sections.certifications?.text || '', spanOpts),
+                licensure: parseRows(sections.licensure?.text || '', spanOpts),
+                awards: parseAwards(sections.awards?.text || '', spanOpts),
+                memberships: parseRows(sections.memberships?.text || '', spanOpts),
+                editorialPositions: parseRows(sections.editorialPositions?.text || '', spanOpts),
+                committees: parseRows(sections.committees?.text || '', spanOpts),
+                teaching: parseRows(sections.teaching?.text || '', spanOpts),
+                lectures: FP.parseLectures(sections.invitedLectures?.text || '', spanOpts),
+                organizingRoles: parseRows(sections.organizingRoles?.text || '', spanOpts),
+                peerReviewed: bib('peerReviewed'),
+                peerReviewedReviews: bib('peerReviewedReviews'),
+                contributionsCited: bib('contributionsCited'),
+                nonPeerReviewed: bib('nonPeerReviewed'),
+                abstracts: bib('abstracts'),
+                editorials: bib('editorials'),
+                books: bib('books'),
+                altMedia: bib('altMedia'),
+                patents: bib('patents')
+            };
+            data.committeeCount = data.committees.filter(x => /^\d{4}/.test(x.period)).length;
+            buildDiagnostics(data, starts, check.warning ? [check.warning] : []);
+            return data;
         }
-        function rtfToText(rtf) {
-            let t = String(rtf || '');
-            let unicodeFallbackChars = 1;
-            t = t.replace(/\\uc(\d+)\s?/gi, (_, n) => { unicodeFallbackChars = Math.max(0, parseInt(n, 10) || 0); return ''; });
-            t = t.replace(/\\cell(?=\\|[{}\s]|$)/gi, '\n')
-                 .replace(/\\row(?=\\|[{}\s]|$)/gi, '\n')
-                 .replace(/\\pard?(?=\\|[{}\s]|$)/gi, '\n')
-                 .replace(/\\line(?=\\|[{}\s]|$)/gi, '\n')
-                 .replace(/\\tab(?=\\|[{}\s]|$)/gi, '\t');
-            t = t.replace(/\\u(-?\d+)\s?/g, (_, code) => {
-                let n = parseInt(code, 10); if (n < 0) n += 65536;
-                return String.fromCharCode(n) + '\u0000'.repeat(unicodeFallbackChars);
+        function buildDiagnostics(data, starts, extraWarnings = []) {
+            const total = data.peerReviewed.length + data.peerReviewedReviews.length + data.nonPeerReviewed.length + data.contributionsCited.length + data.abstracts.length + data.editorials.length + data.books.length + data.altMedia.length + data.patents.length;
+            const found = starts.map(s => s.key);
+            const warnings = [...extraWarnings];
+            if (data.name === 'Unknown') warnings.push('Name not detected.');
+            if (!data.lastName || data.lastName === 'Unknown') warnings.push('Last name not detected; author roles may be inaccurate.');
+            if (total === 0) warnings.push('No numbered bibliography entries detected.');
+            ['peerReviewed', 'peerReviewedReviews', 'abstracts', 'editorials', 'altMedia'].forEach(k => {
+                const noY = data[k].filter(x => !x.year).length;
+                if (noY) warnings.push(`${noY} ${k} entries lacked clear year.`);
             });
-            if (unicodeFallbackChars) {
-                let skip = 0, rebuilt = '';
-                for (let i = 0; i < t.length; i++) {
-                    if (t[i] === '\u0000') { skip = unicodeFallbackChars; continue; }
-                    if (skip > 0) {
-                        if (t[i] === '\\' && t[i + 1] === "'" && /^[0-9a-fA-F]{2}$/.test(t.slice(i + 2, i + 4))) i += 3;
-                        skip--; continue;
-                    }
-                    rebuilt += t[i];
-                }
-                t = rebuilt;
-            }
-            const cp = { 0x91: '‘', 0x92: '’', 0x93: '“', 0x94: '”', 0x95: '•', 0x96: '–', 0x97: '—', 0xa0: ' ' };
-            t = t.replace(/\\'([0-9a-fA-F]{2})/g, (_, h) => { const b = parseInt(h, 16); return cp[b] || String.fromCharCode(b); });
-            t = t.replace(/\{\\\*[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, ' ');
-            t = t.replace(/\\[a-zA-Z]+-?\d* ?/g, ' ').replace(/\\[{}\\]/g, '').replace(/[{}]/g, ' ');
-            t = t.replace(/\r\n?|\u2028|\u2029|[\u0007\u000b\ufff9\ufffa\ufffb]/g, '\n');
-            const residue = /^(?:e?ftab\d+|(?:part)?tightenfactor\d+|pardeftab\d+)$/i;
-            return t.split(/\n+/).map(cleanLine).filter(x => x && !residue.test(x)).join('\n');
+            let score = 0;
+            if (data.name !== 'Unknown') score += 10;
+            if (data.facultyStartYear) score += 10;
+            if (starts.length >= 8) score += 20;
+            if (data.peerReviewed.length) score += 30;
+            if (data.abstracts.length) score += 10;
+            if (data.lectures.length) score += 10;
+            if (data.education.length || data.training.length) score += 10;
+            if (data.committees.length || data.teaching.length) score += 10;
+            const residueCount = data.normalizedText.split('\n').filter(x => /^(?:e?ftab\d+|(?:part)?tightenfactor\d+|pardeftab\d+)$/i.test(x)).length;
+            if (residueCount) warnings.push(`RTF formatting residue detected: ${residueCount} lines.`);
+            if (found.includes('invitedLectures') && data.lectures.length === 0) warnings.push('Lectures by Invitation was detected but no lecture records could be assembled.');
+            data.diagnostics = { parserUsed: `FEDS Shared Parser (${FP.PARSER_VERSION})`, score, sectionsDetected: starts.map(s => s.title), sectionsMissing: EXPECTED_CORE.filter(k => !found.includes(k)), warnings, residueCount, rawTextPreview: data.normalizedText.slice(0, 30000) };
         }
-        function matchSectionLine(line) { for (const s of SECTION_ALIASES) { if (s.patterns.some(re => re.test(line.trim()))) return s; } return null; }
-        function splitSections(text) { const lines = text.split('\n'); const starts = []; lines.forEach((line, i) => { const s = matchSectionLine(line); if (s) starts.push({ key: s.key, label: s.label, title: line, line: i }); }); const sections = {}; starts.forEach((st, i) => { const end = i + 1 < starts.length ? starts[i + 1].line : lines.length; sections[st.key] = { ...st, text: lines.slice(st.line + 1, end).join('\n').trim() }; }); return { sections, starts }; }
-        function extractNumberedEntries(txt) { txt = (txt || '').trim(); if (!txt || /^\[?none\]?$/i.test(txt)) return []; const re = /(^|\n)\s*(\d+)\.\s+/g; const ms = [...txt.matchAll(re)]; return ms.map((m, i) => { const start = m.index + m[0].length, end = i + 1 < ms.length ? ms[i + 1].index : txt.length; return { number: +m[2], text: cleanLine(txt.slice(start, end).replace(/\n+/g, ' ')) }; }).filter(x => x.text && !/^\[?none\]?$/i.test(x.text)); }
-        function extractYearMonth(text) { const m = String(text).match(/\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*,?\s+(\d{4})\b/i); if (m) { const k = m[1].toLowerCase(); return { month: MONTH_MAP[k] || MONTH_MAP[k.slice(0, 4)] || MONTH_MAP[k.slice(0, 3)] || 1, year: +m[2] }; } const ys = [...String(text).matchAll(/\b(19\d{2}|20\d{2})\b/g)].map(x => +x[1]); return { month: 1, year: ys.length ? ys[ys.length - 1] : 2000 }; }
-        function toFiscalYear(year, month) { return month >= 7 ? year + 1 : year; } function fyLabel(fy, start) { const yr = fy - start + 1; return yr >= 1 ? `FY${String(fy).slice(-2)} (Yr ${yr})` : `FY${String(fy).slice(-2)}`; }
-        function detectNameFromText(text) { const lines = text.split('\n').filter(Boolean); const idx = lines.findIndex(l => /Curriculum Vitae/i.test(l)); if (idx >= 0) { for (let i = idx + 1; i < Math.min(idx + 12, lines.length); i++) { const l = lines[i]; if (/^Date:/i.test(l) || /^Address:/i.test(l)) continue; if (/\b(MD|DO|PhD|MBE|MSCE|MPH|MHS|MBA|RN)\b/i.test(l) || /^[A-Z][A-Za-z'\-]+\s+[A-Z][A-Za-z'\-]+/.test(l)) return l.replace(/\\+\s*$/, '').trim(); } } return 'Unknown'; }
-        function detectLastName(name) { const w = String(name || '').split(',')[0].trim().split(/\s+/).filter(Boolean); return w.length ? w[w.length - 1] : ''; }
-        function detectFacultyYearFromText(sections) { const ys = [...(sections.facultyAppointments?.text || '').matchAll(/\b(19\d{2}|20\d{2})-present\b/gi)].map(x => +x[1]); return ys.length ? Math.min(...ys) : null; }
-        function splitTitleJournal(rest) { rest = cleanLine(rest); const m = rest.match(/^(.+?)\.\s+(.+)$/); if (!m) return { title: rest.slice(0, 180), journal: '' }; let j = m[2].trim(); j = j.replace(/\s+\d+\s*\(.+$/, '').replace(/\s+\d+[:(].+$/, '').replace(/,\s*(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec).+$/i, '').replace(/\s+Notes:.+$/i, '').trim(); return { title: m[1].trim(), journal: j }; }
-        function detectPosition(authors, lastName) { if (!authors || !lastName) return 'unknown'; const ln = lastName.toLowerCase(), primary = authors.split(';')[0].replace(/^[•\s]+/, '').trim(), parts = primary.split(',').map(x => x.trim()).filter(Boolean); if (!parts.length) return 'unknown'; if (parts[0].toLowerCase().includes(ln)) return 'first'; if (parts[parts.length - 1].toLowerCase().includes(ln)) return 'last'; if (primary.toLowerCase().includes(ln)) return 'middle'; return 'unknown'; }
-        function parseCitation(item, category, lastName) { const raw = cleanLine(item.text); const d = extractYearMonth(raw); let authors = '', rest = raw; const c = raw.indexOf(':'); if (c > 0 && c < 800) { authors = raw.slice(0, c).trim(); rest = raw.slice(c + 1).trim(); } const tj = splitTitleJournal(rest); return { number: item.number, raw, authors, title: tj.title || raw.slice(0, 160), journal: tj.journal, year: d.year, month: d.month, fiscalYear: toFiscalYear(d.year, d.month), position: detectPosition(authors, lastName), category }; }
-        function sectionLines(txt) {
-            return (txt || '').split('\n').map(cleanLine).filter(x => x && !/^\[?none\]?$/i.test(x) && !/^(?:National|Local|Regional|International):?$/i.test(x));
-        }
-        function dateLead(line) {
-            const m = String(line || '').match(/^(\d{4}(?:\s*[-–]\s*(?:\d{4}|present))?|[A-Z][a-z]{2,8},?\s+\d{4})(?:\s+(.+))?$/i);
-            return m ? { period: m[1].replace(/\s*[–]\s*/g, '-'), rest: cleanLine(m[2] || '') } : null;
-        }
-        function assembleDateLed(txt) {
-            const lines = sectionLines(txt), out = [];
-            let current = null;
-            const flush = () => { if (current) { current.description = cleanLine(current.parts.join(' ')); current.raw = cleanLine([current.period, current.description].filter(Boolean).join(' ')); out.push(current); current = null; } };
-            for (const line of lines) {
-                const d = dateLead(line);
-                if (d) { flush(); current = { period: d.period, parts: d.rest ? [d.rest] : [] }; }
-                else if (current) current.parts.push(line);
-                else out.push({ period: '', description: line, raw: line });
-            }
-            flush();
-            return out.filter(r => r.description || r.period);
-        }
-        function parseRows(txt) { return assembleDateLed(txt).map(r => ({ period: r.period || '', description: r.description || '', raw: r.raw || cleanLine([r.period, r.description].join(' ')) })); }
-        function parseEducation(txt) {
-            const lines = sectionLines(txt), out = [];
-            for (let i = 0; i < lines.length;) {
-                const same = lines[i].match(/^(\d{4})\s+([A-Z][A-Z0-9.\-]{1,11})\s+(.+)$/);
-                if (same) { out.push({ year: +same[1], degree: same[2], institution: same[3], raw: lines[i] }); i++; continue; }
-                if (/^\d{4}$/.test(lines[i])) {
-                    const year = +lines[i++]; let degree = '', institution = '';
-                    if (i < lines.length && /^[A-Z][A-Z0-9.\-]{1,11}$/.test(lines[i]) && !/^\d{4}$/.test(lines[i])) degree = lines[i++];
-                    const parts = [];
-                    while (i < lines.length && !/^\d{4}$/.test(lines[i])) parts.push(lines[i++]);
-                    institution = cleanLine(parts.join(' '));
-                    out.push({ year, degree, institution, raw: cleanLine([year, degree, institution].filter(Boolean).join(' ')) });
-                    continue;
-                }
-                out.push({ year: null, degree: '', institution: lines[i], raw: lines[i] }); i++;
-            }
-            return out.filter(e => e.institution || e.degree);
-        }
-        function parseTraining(txt) { return parseRows(txt).map(r => ({ period: r.period, role: r.description, raw: r.raw })).filter(r => r.role); }
-        function parseAwards(txt) { return parseRows(txt).map(r => { const y = parseInt(r.period) || null; return { year: y, title: r.description || r.raw, fiscalYear: y ? toFiscalYear(y, 1) : null, raw: r.raw }; }).filter(r => r.title).sort((a, b) => (b.year || 0) - (a.year || 0)); }
-        function parseLectures(txt) {
-            return assembleDateLed(txt).map(r => {
-                const m = r.period.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*,?\s+(\d{4})$/i);
-                if (!m || !r.description) return null;
-                const k = m[1].toLowerCase(), mo = MONTH_MAP[k] || MONTH_MAP[k.slice(0, 3)] || 1, year = +m[2], venue = r.description;
-                const tm = venue.match(/^["“]([^"”]+)["”]/);
-                return { date: `${m[1]} ${year}`, year, month: mo, fiscalYear: toFiscalYear(year, mo), title: tm ? tm[1] : venue.split(',')[0].replace(/^["“]|["”]$/g, ''), venue, raw: r.raw };
-            }).filter(Boolean);
-        }
-        function parseRTF(rtfContent, facultyStartYear, lastNameOverride) { const rtfCodePage = getRTFCodePage(rtfContent); const hadUnicodeSeparators = /\\u(?:8232|8233)\??/i.test(rtfContent) || /[\u2028\u2029]/.test(rtfContent); const text = rtfToText(rtfContent); const { sections, starts } = splitSections(text); const name = detectNameFromText(text); const lastName = lastNameOverride || detectLastName(name); const fac = facultyStartYear || detectFacultyYearFromText(sections) || 2023; function bib(k) { return extractNumberedEntries(sections[k]?.text || '').map(it => parseCitation(it, k, lastName)); } const data = { name, lastName, facultyStartYear: fac, facultyStartFY: toFiscalYear(fac, 7), normalizedText: text, rtfCodePage, hadUnicodeSeparators, education: parseEducation(sections.education?.text || ''), training: parseTraining(sections.training?.text || ''), facultyAppointments: parseRows(sections.facultyAppointments?.text || ''), hospitalAppointments: parseRows(sections.hospitalAppointments?.text || ''), otherAppointments: parseRows(sections.otherAppointments?.text || ''), certifications: parseRows(sections.certifications?.text || ''), licensure: parseRows(sections.licensure?.text || ''), awards: parseAwards(sections.awards?.text || ''), memberships: parseRows(sections.memberships?.text || ''), editorialPositions: parseRows(sections.editorialPositions?.text || ''), committees: parseRows(sections.committees?.text || ''), teaching: parseRows(sections.teaching?.text || ''), lectures: parseLectures(sections.invitedLectures?.text || ''), organizingRoles: parseRows(sections.organizingRoles?.text || ''), peerReviewed: bib('peerReviewed'), peerReviewedReviews: bib('peerReviewedReviews'), contributionsCited: bib('contributionsCited'), nonPeerReviewed: bib('nonPeerReviewed'), abstracts: bib('abstracts'), editorials: bib('editorials'), books: bib('books'), altMedia: bib('altMedia'), patents: bib('patents') }; data.committeeCount = data.committees.filter(x => /^\d{4}/.test(x.period)).length; buildDiagnostics(data, starts); return data; }
-        function buildDiagnostics(data, starts) { const total = data.peerReviewed.length + data.peerReviewedReviews.length + data.nonPeerReviewed.length + data.contributionsCited.length + data.abstracts.length + data.editorials.length + data.books.length + data.altMedia.length + data.patents.length; const found = starts.map(s => s.key); const warnings = []; if (data.name === 'Unknown') warnings.push('Name not detected.'); if (!data.lastName || data.lastName === 'Unknown') warnings.push('Last name not detected; author roles may be inaccurate.'); if (total === 0) warnings.push('No numbered bibliography entries detected.');['peerReviewed', 'peerReviewedReviews', 'abstracts', 'editorials', 'altMedia'].forEach(k => { const noY = data[k].filter(x => x.year === 2000).length; if (noY) warnings.push(`${noY} ${k} entries lacked clear year.`); }); let score = 0; if (data.name !== 'Unknown') score += 10; if (data.facultyStartYear) score += 10; if (starts.length >= 8) score += 20; if (data.peerReviewed.length) score += 30; if (data.abstracts.length) score += 10; if (data.lectures.length) score += 10; if (data.education.length || data.training.length) score += 10; if (data.committees.length || data.teaching.length) score += 10; const residueCount = data.normalizedText.split('\n').filter(x => /^(?:e?ftab\d+|(?:part)?tightenfactor\d+|pardeftab\d+)$/i.test(x)).length; if (residueCount) warnings.push(`RTF formatting residue detected: ${residueCount} lines.`); if (found.includes('invitedLectures') && data.lectures.length === 0) warnings.push('Lectures by Invitation was detected but no lecture records could be assembled.'); data.diagnostics = { parserUsed: 'FEDS structured-row parser', score, sectionsDetected: starts.map(s => s.title), sectionsMissing: EXPECTED_CORE.filter(k => !found.includes(k)), warnings, residueCount, rawTextPreview: data.normalizedText.slice(0, 30000) }; }
         function getPRResearchItems(data) { return [...data.peerReviewed, ...data.peerReviewedReviews, ...data.contributionsCited]; }
         function effectiveAuthorRole(item) { return item?.category === 'contributionsCited' ? 'unknown' : (item?.position || 'unknown'); }
         function getAuthoredPeerReviewedItems(data) { return [...data.peerReviewed, ...data.peerReviewedReviews]; }
         function getScholarlyWorksItems(data) { return [...getPRResearchItems(data), ...data.nonPeerReviewed, ...data.editorials, ...data.books, ...data.altMedia, ...data.patents]; }
         function countingItems(data) { return getScholarlyWorksItems(data); }
         function allFYsFor(data) { return [...new Set([...getScholarlyWorksItems(data), ...data.abstracts, ...data.lectures].map(x => x.fiscalYear).filter(Boolean))].sort((a, b) => a - b); }
-        function renderDashboard(data) { PARSED = data; const fsFY = data.facultyStartFY; document.getElementById('dash-name').textContent = data.name; document.getElementById('dash-institution').textContent = 'Academic CV Dashboard'; document.getElementById('parse-summary').textContent = `${data.diagnostics.parserUsed} · score ${data.diagnostics.score}/100 · ${data.diagnostics.sectionsDetected.length} sections detected`; const counting = getScholarlyWorksItems(data); const prItems = getPRResearchItems(data); const authoredPRItems = getAuthoredPeerReviewedItems(data); const currentFY = toFiscalYear(new Date().getFullYear(), new Date().getMonth() + 1); const stats = [{ n: counting.length, label: 'Scholarly<br>Works', cls: 'stat-scholarly' }, { n: prItems.length, label: 'PR Research<br>Publications', cls: 'stat-pr' }, { n: authoredPRItems.filter(p => p.position === 'first').length, label: 'First Author<br>Publications', cls: 'stat-first' }, { n: authoredPRItems.filter(p => p.position === 'last').length, label: 'Senior Author<br>Publications', cls: 'stat-senior' }, { n: data.editorials.length, label: 'Editorials, Reviews<br>& Chapters', cls: 'stat-editorial' }, { n: Math.max(currentFY - fsFY + 1, 0), label: 'Years<br>at Rank', cls: 'stat-rank' }]; document.getElementById('stats-row').innerHTML = stats.map(s => `<div class="stat-card ${s.cls}"><div class="stat-number">${s.n}</div><div class="stat-label">${s.label}</div></div>`).join(''); const allFYs = allFYsFor(data); renderBarFilter(); renderBarChart(prItems, allFYs, fsFY, barFilterState); document.getElementById('bar-chart-footnote').textContent = 'Includes peer-reviewed research publications, peer-reviewed reviews, and collaborative peer-reviewed contributions without authorship. Collaborative non-authorship records are shown as Unknown author role.'; renderLineChart(data, allFYs, fsFY); renderHeatmap(data, allFYs, fsFY); renderYearSelector(data, allFYs, fsFY); renderPubList(prItems, 'pub', fsFY); renderPubTabs(prItems, 'pub'); renderPubList(data.abstracts, 'abs', fsFY); renderPubTabs(data.abstracts, 'abs'); renderTimeline(data); renderLectures(data.lectures, fsFY); renderExtraSections(data); renderDiagnostics(data); document.getElementById('upload-view').style.display = 'none'; document.getElementById('dashboard-view').style.display = 'block'; }
+        function renderDashboard(data) { PARSED = data; const fsFY = data.facultyStartFY; document.getElementById('dash-name').textContent = data.name; document.getElementById('dash-institution').textContent = FP.selectPrimaryCurrentAppointment(data.facultyAppointments, data.facultyStartYear); document.getElementById('parse-summary').textContent = `${data.diagnostics.parserUsed} · score ${data.diagnostics.score}/100 · ${data.diagnostics.sectionsDetected.length} sections detected${data.cvDate ? ` · CV Date ${data.cvDate.raw}` : ''}`; const counting = getScholarlyWorksItems(data); const prItems = getPRResearchItems(data); const authoredPRItems = getAuthoredPeerReviewedItems(data); const currentFY = Math.max(toFiscalYear(new Date().getFullYear(), new Date().getMonth() + 1), data.presentBucket || 0); const stats = [{ n: counting.length, label: 'Scholarly<br>Works', cls: 'stat-scholarly' }, { n: prItems.length, label: 'PR Research<br>Publications', cls: 'stat-pr' }, { n: authoredPRItems.filter(p => p.position === 'first').length, label: 'First Author<br>Publications', cls: 'stat-first' }, { n: authoredPRItems.filter(p => p.position === 'last').length, label: 'Senior Author<br>Publications', cls: 'stat-senior' }, { n: data.editorials.length, label: 'Editorials, Reviews<br>& Chapters', cls: 'stat-editorial' }, { n: Math.max(currentFY - fsFY + 1, 0), label: 'Years<br>at Rank', cls: 'stat-rank' }]; document.getElementById('stats-row').innerHTML = stats.map(s => `<div class="stat-card ${s.cls}"><div class="stat-number">${s.n}</div><div class="stat-label">${s.label}</div></div>`).join(''); const allFYs = allFYsFor(data); renderBarFilter(); renderBarChart(prItems, allFYs, fsFY, barFilterState); document.getElementById('bar-chart-footnote').textContent = 'Includes peer-reviewed research publications, peer-reviewed reviews, and collaborative peer-reviewed contributions without authorship. Collaborative non-authorship records are shown as Unknown author role.'; renderLineChart(data, allFYs, fsFY); renderHeatmap(data, allFYs, fsFY); renderYearSelector(data, allFYs, fsFY); renderPubList(prItems, 'pub', fsFY); renderPubTabs(prItems, 'pub'); renderPubList(data.abstracts, 'abs', fsFY); renderPubTabs(data.abstracts, 'abs'); renderTimeline(data); renderLectures(data.lectures, fsFY); renderExtraSections(data); renderDiagnostics(data); document.getElementById('upload-view').style.display = 'none'; document.getElementById('dashboard-view').style.display = 'block'; }
         function chartAvailable() { return typeof Chart !== 'undefined'; }
         function renderBarFilter() { document.getElementById('bar-filter').innerHTML = ['all', 'first', 'middle', 'last', 'unknown'].map(f => `<button class="filter-btn ${f === barFilterState ? 'active' : ''}" onclick="filterBar('${f}')">${f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)}</button>`).join(''); }
         function renderBarChart(prItems, allFYs, fsFY, filter) { const fys = allFYs.filter(fy => prItems.some(p => p.fiscalYear === fy)); if (!chartAvailable()) { document.getElementById('barChart').outerHTML = '<div class="no-results">Chart.js did not load.</div>'; return; } const ctx = document.getElementById('barChart').getContext('2d'); const labels = fys.map(fy => fyLabel(fy, fsFY)); const colors = { first: ['#059669cc', '#059669', 'First Author'], middle: ['#d97706cc', '#d97706', 'Middle Author'], last: ['#7c3aedcc', '#7c3aed', 'Last Author'], unknown: ['#94a3b8cc', '#94a3b8', 'Unknown'] }; const datasets = [];['first', 'middle', 'last', 'unknown'].forEach(role => { if (filter !== 'all' && filter !== role) return; datasets.push({ label: colors[role][2], data: fys.map(fy => prItems.filter(p => p.fiscalYear === fy && effectiveAuthorRole(p) === role).length), backgroundColor: colors[role][0], borderColor: colors[role][1], borderWidth: 1, borderRadius: 4 }); }); if (barChartInstance) barChartInstance.destroy(); barChartInstance = new Chart(ctx, { type: 'bar', data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 11, family: 'Inter' } } }, tooltip: { enabled: true } } } }); }
@@ -976,7 +969,7 @@
         function renderYearSelector(data, allFYs, fsFY) { document.getElementById('year-selector').innerHTML = allFYs.map(fy => `<button class="year-btn" data-fy="${fy}" onclick="showYearDetail(${fy})">${fyLabel(fy, fsFY)}</button>`).join(''); if (allFYs.length) showYearDetail(allFYs[allFYs.length - 1]); }
         function showYearDetail(fy) { const data = PARSED, fsFY = data.facultyStartFY; document.querySelectorAll('.year-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.fy) === fy)); const groups = [{ label: '📄 PR Research Publications', items: data.peerReviewed.filter(p => p.fiscalYear === fy), color: 'var(--accent)' }, { label: '📘 PR Reviews', items: data.peerReviewedReviews.filter(p => p.fiscalYear === fy), color: 'var(--color-lecture)' }, { label: '🤝 Collaborative PR (Non-Author)', items: data.contributionsCited.filter(p => p.fiscalYear === fy), color: 'var(--color-middle)' }, { label: '✏️ Editorials/Reviews/Chapters', items: data.editorials.filter(p => p.fiscalYear === fy), color: 'var(--color-editorial)' }, { label: '📋 Conference Abstracts', items: data.abstracts.filter(a => a.fiscalYear === fy), color: 'var(--color-last)' }, { label: '🌐 Alternative Media', items: data.altMedia.filter(a => a.fiscalYear === fy), color: 'var(--color-first)' }, { label: '🎤 Invited Lectures', items: data.lectures.filter(l => l.fiscalYear === fy), color: 'var(--color-lecture)' }]; const total = groups.reduce((s, g) => s + g.items.length, 0); document.getElementById('fy-detail-badge').textContent = `${total} items in ${fyLabel(fy, fsFY)}`; let html = ''; groups.forEach(g => { if (!g.items.length) return; html += `<div class="section-heading fade-in" style="color:${g.color}">${g.label} (${g.items.length})</div>` + g.items.map(item => pubItemHTML(item, fsFY, false)).join(''); }); document.getElementById('year-detail-content').innerHTML = html || '<div class="no-results">No academic output recorded for this fiscal year.</div>'; }
         function pubItemHTML(p, fsFY, includeNumber = true) { const role = effectiveAuthorRole(p); return `<div class="pub-item fade-in" data-pos="${esc(role)}"><div class="pub-title">${includeNumber && p.number ? `${p.number}. ` : ''}${esc(p.title || p.raw || 'Untitled')}</div><div class="pub-meta"><span class="pub-journal">${esc(p.journal || p.venue || '')}</span>${p.fiscalYear ? `<span>${fyLabel(p.fiscalYear, fsFY)}</span>` : ''}<span class="author-badge ${esc(role)}">${esc(role)} author</span></div></div>`; }
-        function renderPubList(items, prefix, fsFY) { const sorted = [...items].sort((a, b) => b.fiscalYear - a.fiscalYear || b.number - a.number); document.getElementById(`${prefix}-list`).innerHTML = sorted.map(p => pubItemHTML(p, fsFY, true)).join('') || '<div class="no-results">None detected.</div>'; }
+        function renderPubList(items, prefix, fsFY) { const sorted = [...items].sort((a, b) => (b.fiscalYear || 0) - (a.fiscalYear || 0) || (b.number || 0) - (a.number || 0)); document.getElementById(`${prefix}-list`).innerHTML = sorted.map(p => pubItemHTML(p, fsFY, true)).join('') || '<div class="no-results">None detected.</div>'; }
         function renderPubTabs(items, prefix) { const counts = { all: items.length, first: 0, middle: 0, last: 0, unknown: 0 }; items.forEach(p => { const role = effectiveAuthorRole(p); if (counts[role] !== undefined) counts[role]++; }); document.getElementById(`${prefix}-tabs`).innerHTML = ['all', 'first', 'middle', 'last', 'unknown'].map(f => `<button class="filter-btn ${f === 'all' ? 'active' : ''}" onclick="filterPubList('${prefix}','${f}')">${f.charAt(0).toUpperCase() + f.slice(1)} (${counts[f] || 0})</button>`).join(''); }
         function filterPubList(prefix, filter) { document.querySelectorAll(`#${prefix}-tabs .filter-btn`).forEach(b => b.classList.toggle('active', b.textContent.toLowerCase().startsWith(filter))); document.querySelectorAll(`#${prefix}-list .pub-item`).forEach(el => { el.style.display = (filter === 'all' || el.dataset.pos === filter) ? '' : 'none'; }); }
         function renderTimeline(data) {
@@ -987,17 +980,17 @@
             ].filter(i => cleanLine(i.title)).sort((a, b) => (a.year || 9999) - (b.year || 9999));
             document.getElementById('timeline').innerHTML = items.map(i => `<div class="timeline-item"><div class="tl-year">${i.year || 'Undated'}</div><div class="tl-title">${esc(i.title)}</div></div>`).join('') || '<div class="no-results">None detected.</div>';
         }
-        function renderLectures(lectures, fsFY) { const sorted = [...lectures].sort((a, b) => b.fiscalYear - a.fiscalYear || b.month - a.month); document.getElementById('lecture-list').innerHTML = sorted.map(l => `<div class="pub-item"><div class="pub-title">${esc(l.title)}</div><div class="pub-meta"><span class="pub-journal">${esc(l.venue)}</span><span>${esc(l.date)}</span><span style="color:var(--text-muted)">${fyLabel(l.fiscalYear, fsFY)}</span></div></div>`).join('') || '<div class="no-results">None detected.</div>'; }
+        function renderLectures(lectures, fsFY) { const sorted = [...lectures].sort((a, b) => (b.fiscalYear || 0) - (a.fiscalYear || 0) || (b.month || 0) - (a.month || 0)); document.getElementById('lecture-list').innerHTML = sorted.map(l => `<div class="pub-item"><div class="pub-title">${esc(l.title)}</div><div class="pub-meta"><span class="pub-journal">${esc(l.venue)}</span><span>${esc(l.date)}</span>${l.fiscalYear ? `<span style="color:var(--text-muted)">${fyLabel(l.fiscalYear, fsFY)}</span>` : ''}</div></div>`).join('') || '<div class="no-results">None detected.</div>'; }
         function miniSection(title, items, formatter) { if (!items || !items.length) return ''; return `<div class="card" style="margin-bottom:0"><div class="card-title" style="margin-bottom:8px">${esc(title)} <span class="fy-badge">${items.length}</span></div><div class="mini-list">${items.map(formatter).join('')}</div></div>`; }
         function rowFmt(r) { return `<div class="mini-item"><div class="mini-meta">${esc(r.period || r.year || '')}</div>${esc(r.description || r.title || r.role || r.raw || '')}</div>`; }
         function renderExtraSections(data) { const html = [miniSection('Awards & Honors', data.awards, rowFmt), miniSection('Faculty Appointments', data.facultyAppointments, rowFmt), miniSection('Hospital/Admin Appointments', data.hospitalAppointments, rowFmt), miniSection('Other Appointments', data.otherAppointments, rowFmt), miniSection('Certifications', data.certifications, rowFmt), miniSection('Licensure', data.licensure, rowFmt), miniSection('Memberships', data.memberships, rowFmt), miniSection('Editorial Positions', data.editorialPositions, rowFmt), miniSection('Committees', data.committees, rowFmt), miniSection('Teaching', data.teaching, rowFmt), miniSection('Organizing Roles', data.organizingRoles, rowFmt), miniSection('Books', data.books, r => pubItemHTML(r, data.facultyStartFY, true)), miniSection('Patents', data.patents, r => pubItemHTML(r, data.facultyStartFY, true))].filter(Boolean).join(''); document.getElementById('extra-sections').innerHTML = html || '<div class="no-results">No additional sections detected.</div>'; }
-        function renderDiagnostics(data) { const d = data.diagnostics; const vals = [['App version', APP_VERSION], ['Parser', d.parserUsed], ['RTF code page', data.rtfCodePage || 'not declared'], ['Unicode separators', data.hadUnicodeSeparators ? 'detected' : 'not detected'], ['RTF residue', d.residueCount || 0], ['Score', `${d.score}/100`], ['Sections', d.sectionsDetected.length], ['Name', data.name], ['Last name', data.lastName], ['Faculty start', data.facultyStartYear], ['PR research', data.peerReviewed.length], ['PR reviews', data.peerReviewedReviews.length], ['Collaborative PR', data.contributionsCited.length], ['Non-PR research', data.nonPeerReviewed.length], ['Unknown authored PR roles', getAuthoredPeerReviewedItems(data).filter(x => x.position === 'unknown').length], ['Abstracts', data.abstracts.length], ['Editorials', data.editorials.length], ['Alt media', data.altMedia.length], ['Lectures', data.lectures.length]]; let html = '<div class="diag-grid">' + vals.map(c => `<div class="diag-pill"><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join('') + '</div>'; if (d.warnings.length) html += `<div class="error-msg warning visible">${esc(d.warnings.join('\n'))}</div>`; if (d.sectionsMissing.length) html += `<p class="help-text"><b>Expected sections not detected:</b> ${esc(d.sectionsMissing.join(', '))}</p>`; html += `<p class="help-text"><b>Detected section headers:</b> ${esc(d.sectionsDetected.join(' · '))}</p>`; document.getElementById('diagnostics').innerHTML = html; document.getElementById('raw-preview').textContent = d.rawTextPreview; }
-        function getExampleData() { const r = `{\\rtf1 Curriculum Vitae\\par Sanjiv Mehta, MD\\par Faculty Appointments:\\par 2023-present Assistant Professor\\par Research Publications, peer reviewed (print or other media):\\par 1. Mehta SD, A nonsense Article. Pediatric Critical Care Medicine 19(5): 406-411, May 2018.\\par Abstracts (Last 3 years):\\par 1. Mehta SD: A nonsense example. Critical Care Medicine 52(1): S422, January 2024.}`; return parseRTF(r, null, null); }
-        let uploadedCVs = [], selectedCVIndex = -1; document.getElementById('dropzone').addEventListener('dragover', e => { e.preventDefault(); e.currentTarget.classList.add('dragover'); }); document.getElementById('dropzone').addEventListener('dragleave', e => e.currentTarget.classList.remove('dragover')); document.getElementById('dropzone').addEventListener('drop', e => { e.preventDefault(); e.currentTarget.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); }); document.getElementById('file-input').addEventListener('change', e => { if (e.target.files.length) handleFiles(e.target.files); });
-        function handleFiles(fileList) { for (const file of fileList) { if (!file.name.toLowerCase().endsWith('.rtf')) { showError(`Skipped "${file.name}" — only .rtf files are supported.`); continue; } if (uploadedCVs.some(cv => cv.name === file.name)) continue; const reader = new FileReader(); reader.onload = () => { uploadedCVs.push({ name: file.name, content: reader.result }); selectedCVIndex = uploadedCVs.length - 1; renderCVSelector(); document.getElementById('btn-generate').disabled = false; hideError(); }; reader.readAsText(file, 'windows-1252'); } }
+        function renderDiagnostics(data) { const d = data.diagnostics; const vals = [['App version', APP_VERSION], ['Parser', d.parserUsed], ['RTF code page', data.rtfCodePage || 'not declared'], ['CV date', data.cvDate?.raw || 'not detected'], ['Unicode separators', data.hadUnicodeSeparators ? 'detected' : 'not detected'], ['RTF residue', d.residueCount || 0], ['Score', `${d.score}/100`], ['Sections', d.sectionsDetected.length], ['Name', data.name], ['Last name', data.lastName], ['Faculty start', data.facultyStartYear], ['PR research', data.peerReviewed.length], ['PR reviews', data.peerReviewedReviews.length], ['Collaborative PR', data.contributionsCited.length], ['Non-PR research', data.nonPeerReviewed.length], ['Unknown authored PR roles', getAuthoredPeerReviewedItems(data).filter(x => x.position === 'unknown').length], ['Abstracts', data.abstracts.length], ['Editorials', data.editorials.length], ['Alt media', data.altMedia.length], ['Lectures', data.lectures.length]]; let html = '<div class="diag-grid">' + vals.map(c => `<div class="diag-pill"><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join('') + '</div>'; if (d.warnings.length) html += `<div class="error-msg warning visible">${esc(d.warnings.join('\n'))}</div>`; if (d.sectionsMissing.length) html += `<p class="help-text"><b>Expected sections not detected:</b> ${esc(d.sectionsMissing.join(', '))}</p>`; html += `<p class="help-text"><b>Detected section headers:</b> ${esc(d.sectionsDetected.join(' · '))}</p>`; document.getElementById('diagnostics').innerHTML = html; document.getElementById('raw-preview').textContent = d.rawTextPreview; }
+        function getExampleData() { const r = `{\\rtf1 Curriculum Vitae\\par Sanjiv Mehta, MD\\par Faculty Appointments:\\par 2023-present Assistant Professor\\par Research Publications, peer reviewed (print or other media):\\par 1. Mehta SD: A nonsense Article. Pediatric Critical Care Medicine 19(5): 406-411, May 2018.\\par Abstracts (Last 3 years):\\par 1. Mehta SD: A nonsense example. Critical Care Medicine 52(1): S422, January 2024.}`; return parseRTF(r, null, null); }
+        let uploadedCVs = [], selectedCVIndex = -1; document.getElementById('dropzone').addEventListener('dragover', e => { e.preventDefault(); e.currentTarget.classList.add('dragover'); }); document.getElementById('dropzone').addEventListener('dragleave', e => { e.currentTarget.classList.remove('dragover'); }); document.getElementById('dropzone').addEventListener('drop', e => { e.preventDefault(); e.currentTarget.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); }); document.getElementById('file-input').addEventListener('change', e => { if (e.target.files.length) handleFiles(e.target.files); e.target.value = ''; });
+        function handleFiles(fileList) { for (const file of fileList) { if (!file.name.toLowerCase().endsWith('.rtf')) { showError(`Skipped "${file.name}" — only .rtf files are supported.`); continue; } const reader = new FileReader(); reader.onload = () => { const check = validateRtfInput(reader.result, file.name); if (!check.ok) { showError(check.error); return; } const existingIdx = uploadedCVs.findIndex(cv => cv.name === file.name); if (existingIdx >= 0) { uploadedCVs[existingIdx] = { name: file.name, content: reader.result }; selectedCVIndex = existingIdx; } else { uploadedCVs.push({ name: file.name, content: reader.result }); selectedCVIndex = uploadedCVs.length - 1; } renderCVSelector(); document.getElementById('btn-generate').disabled = false; if (check.warning) showError(check.warning, true); else hideError(); }; reader.readAsText(file, 'windows-1252'); } }
         function renderCVSelector() { const area = document.getElementById('cv-selector-area'), list = document.getElementById('cv-file-list'); if (!uploadedCVs.length) { area.style.display = 'none'; return; } area.style.display = 'block'; list.innerHTML = uploadedCVs.map((cv, i) => `<li class="cv-file-item ${i === selectedCVIndex ? 'selected' : ''}" onclick="selectCV(${i})"><span class="file-name">📎 ${esc(cv.name)}</span><button class="remove-btn" onclick="event.stopPropagation(); removeCV(${i})" title="Remove">✕</button></li>`).join(''); }
         function selectCV(index) { selectedCVIndex = index; renderCVSelector(); } function removeCV(index) { uploadedCVs.splice(index, 1); if (selectedCVIndex >= uploadedCVs.length) selectedCVIndex = uploadedCVs.length - 1; renderCVSelector(); if (!uploadedCVs.length) document.getElementById('btn-generate').disabled = true; }
-        function generateDashboard() { if (selectedCVIndex < 0 || selectedCVIndex >= uploadedCVs.length) { showError('Please select a CV to review.'); return; } try { const facYear = parseInt(document.getElementById('faculty-year').value) || null; const lastOverride = document.getElementById('last-name-override').value.trim() || null; const data = parseRTF(uploadedCVs[selectedCVIndex].content, facYear, lastOverride); const total = data.peerReviewed.length + data.peerReviewedReviews.length + data.nonPeerReviewed.length + data.contributionsCited.length + data.editorials.length + data.abstracts.length + data.books.length + data.altMedia.length + data.patents.length; if (data.diagnostics.score < 30 || total === 0) { showError('The CV was read, but parsing confidence is low. No dashboard was rendered to avoid misleading zeroes. See console for parsed diagnostics.'); console.log(data); return; } barFilterState = 'all'; if (data.diagnostics.warnings.length) showError(data.diagnostics.warnings.join('\n\n'), true); else hideError(); renderDashboard(data); } catch (err) { showError('Error parsing RTF: ' + err.message); console.error(err); } }
+        function generateDashboard() { if (selectedCVIndex < 0 || selectedCVIndex >= uploadedCVs.length) { showError('Please select a CV to review.'); return; } try { const facYear = parseInt(document.getElementById('faculty-year').value) || null; const lastOverride = document.getElementById('last-name-override').value.trim() || null; const selected = uploadedCVs[selectedCVIndex]; const data = parseRTF(selected.content, facYear, lastOverride, selected.name); const total = data.peerReviewed.length + data.peerReviewedReviews.length + data.nonPeerReviewed.length + data.contributionsCited.length + data.editorials.length + data.abstracts.length + data.books.length + data.altMedia.length + data.patents.length; if (data.diagnostics.score < 30 || total === 0) { showError('The CV was read, but parsing confidence is low. No dashboard was rendered to avoid misleading zeroes. See console for parsed diagnostics.'); console.log(data); return; } barFilterState = 'all'; if (data.diagnostics.warnings.length) showError(data.diagnostics.warnings.join('\n\n'), true); else hideError(); renderDashboard(data); } catch (err) { showError('Error parsing RTF: ' + err.message); console.error(err); } }
         function loadExample() { barFilterState = 'all'; renderDashboard(getExampleData()); }
         function showUploadView() { document.getElementById('dashboard-view').style.display = 'none'; document.getElementById('upload-view').style.display = 'flex'; }
         function showError(msg, isWarning = false) { const el = document.getElementById('error-msg'); el.textContent = msg; el.classList.toggle('warning', isWarning); el.classList.add('visible'); }

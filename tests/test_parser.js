@@ -199,6 +199,43 @@ test('citation & abstract parser handles pasted PMID prefixes, ? titles, quoted 
     }, 'editorials', { yearMode: 'fy' });
     assert.strictEqual(chap.acPubSubcat, 'bookChapters');
     assert.strictEqual(chap.bucketYear, 2027);
+
+    // Mid-title '?' followed by subtitle ending in '.'
+    const midQ = FP.parseCitation({
+        number: 4,
+        text: 'Lockwood JM, Bajaj L, Mehta SD: Do Emergency Transfers Reflect Hospital Quality? Preventable Harm and the Next 100 000 Lives. Hosp Pediatr 15(11): e540-4542, November 2025.'
+    }, 'editorials', { yearMode: 'fy', lastName: 'Mehta' });
+    assert.strictEqual(midQ.title, 'Do Emergency Transfers Reflect Hospital Quality? Preventable Harm and the Next 100 000 Lives');
+    assert.strictEqual(midQ.journal, 'Hosp Pediatr');
+    assert.strictEqual(midQ.position, 'last');
+
+    // Bare volume/article numbers without colon/issue & zero-width spaces
+    const bareVol = FP.parseCitation({
+        number: 30,
+        text: 'Lewis A, Mehta SD, Kirschen MP: Large language model responses. Journal of the Neurological Sciences 490, November 2026.'
+    }, 'peerReviewed', { yearMode: 'fy', lastName: 'Mehta' });
+    assert.strictEqual(bareVol.journal, 'Journal of the Neurological Sciences');
+
+    const bareArt = FP.parseCitation({
+        number: 2,
+        text: 'Balcarcel DR, Mehta SD, Yehya N: Feedback loops in ICU models. The Lancet Digital Health 100880, July 2025.'
+    }, 'editorials', { yearMode: 'fy', lastName: 'Mehta' });
+    assert.strictEqual(bareArt.journal, 'The Lancet Digital Health');
+
+    // Semicolon-separated author list vs trailing consortium clause
+    const semiAuthors = FP.parseCitation({
+        number: 13,
+        text: 'Magee, Paula; Yehya, Nadir; Mehta, Sanjiv: NEIGHBORHOOD FACTORS. Critical Care Medicine 54(3S), March 2026.'
+    }, 'abstracts', { yearMode: 'fy', lastName: 'Mehta' });
+    assert.strictEqual(semiAuthors.position, 'last');
+
+    const consortium = FP.parseCitation({
+        number: 16,
+        text: "Mehta SD, Gathers CA, Sutton RM; American Heart Association's Get With The Guidelines-Resuscitation Investigators: Prearrest vital sign abnormalities. Resuscitation 216: 110846, November 2025."
+    }, 'peerReviewed', { yearMode: 'fy', lastName: 'Mehta' });
+    assert.strictEqual(consortium.position, 'first');
+
+    assert.strictEqual(FP.cleanLine('Rasooly IR\u200B: \u200BA Multicenter Study\u200B'), 'Rasooly IR: A Multicenter Study');
 });
 
 test('parseEducation handles tab-separated FEDS tables and paragraph layouts', () => {

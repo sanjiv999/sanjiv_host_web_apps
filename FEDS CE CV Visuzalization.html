@@ -951,7 +951,7 @@
             const residueCount = data.normalizedText.split('\n').filter(x => /^(?:e?ftab\d+|(?:part)?tightenfactor\d+|pardeftab\d+)$/i.test(x)).length;
             if (residueCount) warnings.push(`RTF formatting residue detected: ${residueCount} lines.`);
             if (found.includes('invitedLectures') && data.lectures.length === 0) warnings.push('Lectures by Invitation was detected but no lecture records could be assembled.');
-            data.diagnostics = { parserUsed: `FEDS Shared Parser (${FP.PARSER_VERSION})`, score, sectionsDetected: starts.map(s => s.title), sectionsMissing: EXPECTED_CORE.filter(k => !found.includes(k)), warnings, residueCount, rawTextPreview: data.normalizedText.slice(0, 30000) };
+            data.diagnostics = { parserUsed: `FEDS Shared Parser (${FP.PARSER_VERSION})`, score: Math.min(100, score), sectionsDetected: starts.map(s => s.title), sectionsMissing: EXPECTED_CORE.filter(k => !found.includes(k)), warnings, residueCount, rawTextPreview: data.normalizedText.slice(0, 30000) };
         }
         function getPRResearchItems(data) { return [...data.peerReviewed, ...data.peerReviewedReviews, ...data.contributionsCited]; }
         function effectiveAuthorRole(item) { return item?.category === 'contributionsCited' ? 'unknown' : (item?.position || 'unknown'); }

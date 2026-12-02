@@ -11,7 +11,7 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
 
-    const PARSER_VERSION = '2026.12.02-shared-v1.0';
+    const PARSER_VERSION = '2026.12.02-shared-v1.1';
 
     const MONTH_MAP = {
         january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
@@ -135,7 +135,7 @@
     function cleanLine(line) {
         return String(line || '')
             .replace(/\b(?:ltrrow|rtlrow|trowd)\b/g, ' ')
-            .replace(/[\u200E\u200F\uFEFF]/g, '')
+            .replace(/[\u200B-\u200F\uFEFF]/g, '')
             .replace(/[ \t]+/g, ' ')
             .trim();
     }
@@ -143,7 +143,7 @@
     function cleanCell(cell) {
         return String(cell || '')
             .replace(/\b(?:ltrrow|rtlrow|trowd)\b/g, ' ')
-            .replace(/[\u200E\u200F\uFEFF]/g, '')
+            .replace(/[\u200B-\u200F\uFEFF]/g, '')
             .replace(/[ ]+/g, ' ')
             .trim();
     }
@@ -358,7 +358,7 @@
 
         // 9. Restore escaped literals & strip invisible bidi/BOM marks
         t = t.replace(/\uE001/g, '\\').replace(/\uE002/g, '{').replace(/\uE003/g, '}');
-        t = t.replace(/[\u200E\u200F\uFEFF]/g, '');
+        t = t.replace(/[\u200B-\u200F\uFEFF]/g, '');
 
         // 10. Normalize Unicode line/paragraph separators and clean each row while preserving non-empty cells
         t = t.replace(/\u2028|\u2029|[\u0007\u000b\ufff9\ufffa\ufffb]/g, '\n');
@@ -668,8 +668,9 @@
             .replace(new RegExp(`(?:,\\s*|\\s+)${MO}[a-z]*\\.?\\s+\\d{4}.*$`, 'i'), '')
             .replace(/\s+(?:Accepted|Submitted)\s+manuscript(?:\s+\d{4})?\.?$/i, '')
             .replace(/\s+In\s+press(?:\s+\d{4})?\.?$/i, '')
-            .replace(/,?\s*Page:\s*[\d\s\-–]+.*$/i, '')
+            .replace(/,?\s*Page:\s*[a-zA-Z]?\d[\w\s\-–]*.*$/i, '')
             .replace(/\s+(?:19|20)\d{2}\.?$/, '')
+            .replace(/,?\s+\d{1,7}$/, '')
             .replace(/[,;:\s.]+$/, '')
             .trim();
         return j;
@@ -685,11 +686,24 @@
                 journal: cleanJournalName(qm[2])
             };
         }
-        // 2. Sentence-ending punctuation (. ? !) separating title from journal
-        const m = rest.match(/^(.+?[.?!])\s+(.+)$/);
-        if (m) {
-            const title = m[1].replace(/\.\s*$/, '').trim();
-            const after = m[2].trim();
+        // 2a. Prefer period boundary (. ) when it precedes the journal/volume/year
+        //     (preserves titles with mid-title '?' followed by a subtitle ending in '.')
+        const dotMatch = rest.match(/^(.+?)\.\s+(.+)$/);
+        const hasCitationInLeft = s => /\b\d+\s*\(\d+[A-Za-z0-9]*\)\s*:|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(?:19|20)\d{2}\b/i.test(s);
+        if (dotMatch && !hasCitationInLeft(dotMatch[1])) {
+            const title = dotMatch[1].trim();
+            const after = dotMatch[2].trim();
+            const ur = after.match(/^Under\s+review\s*\(([^)]+)\)/i);
+            if (ur) {
+                return { title, journal: `${ur[1].trim()} (Under review)` };
+            }
+            return { title, journal: cleanJournalName(after) };
+        }
+        // 2b. Titles ending in '?' or '!' without a period before journal
+        const qBangMatch = rest.match(/^(.+?[?!])\s+(.+)$/);
+        if (qBangMatch) {
+            const title = qBangMatch[1].trim();
+            const after = qBangMatch[2].trim();
             const ur = after.match(/^Under\s+review\s*\(([^)]+)\)/i);
             if (ur) {
                 return { title, journal: `${ur[1].trim()} (Under review)` };
@@ -746,12 +760,26 @@
     function detectAuthorPosition(authors, lastName) {
         if (!authors || !lastName) return 'unknown';
         const ln = lastName.toLowerCase();
-        const primary = authors.split(';')[0].replace(/^[•\s]+/, '').trim();
-        const parts = primary.split(',').map(x => x.trim()).filter(Boolean);
+        const cleaned = String(authors).replace(/^[•\s]+/, '').trim();
+        const semiSegments = cleaned.split(';').map(x => x.trim()).filter(Boolean);
+        const isGroupSegment = seg => /\b(?:Investigators?|Consortium|Network|Collaborative|Study\s+Group|Working\s+Group|Committee|Guidelines|Association|Society|Group|Team|Registry|Alliance)\b/i.test(seg);
+        const authorSegments = semiSegments.filter(seg => !isGroupSegment(seg));
+
+        const isSemicolonAuthorList = authorSegments.length >= 2 &&
+            authorSegments.every(seg => (seg.match(/,/g) || []).length <= 1 && !/\b(?:doi|pmid|(?:19|20)\d{2})\b/i.test(seg));
+
+        let parts;
+        if (isSemicolonAuthorList) {
+            // Semicolon-separated author list (e.g., "Magee, Paula; Yehya, Nadir; Mehta, Sanjiv")
+            parts = authorSegments;
+        } else {
+            const primary = authorSegments[0] || semiSegments[0] || '';
+            parts = primary.split(',').map(x => x.trim()).filter(Boolean);
+        }
         if (!parts.length) return 'unknown';
         if (parts[0].toLowerCase().includes(ln)) return 'first';
         if (parts[parts.length - 1].toLowerCase().includes(ln)) return 'last';
-        if (primary.toLowerCase().includes(ln)) return 'middle';
+        if (parts.some(p => p.toLowerCase().includes(ln))) return 'middle';
         return 'unknown';
     }
 
